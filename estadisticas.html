@@ -5,20 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Estadísticas · FloWer</title>
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#060822">
+<meta name="theme-color" content="#F2F7F7">
 <link rel="icon" href="assets/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#060822;--surface:#0E1238;--surface-2:#151A4A;--ink:#F2F1FA;--soft:#A7AACD;--faint:#71759C;--line:rgba(242,241,250,.10);--line2:rgba(242,241,250,.18);--violet:#A26BFF;--indigo:#4B45FF;--cyan:#2EE6D6;
-    --turq:#14C8BA;--ok:#4ADE80;--bad:#FF7A85;--grad:linear-gradient(115deg,#A26BFF 0%,#4B45FF 48%,#19D3C5 100%);color-scheme:dark}
+:root{--bg:#F2F7F7;--surface:#FFFFFF;--surface-2:#EAF2F3;--ink:#0F1E2A;--soft:#44535F;--faint:#6B7A85;--line:rgba(15,30,42,.10);--line2:rgba(15,30,42,.18);--violet:#A26BFF;--indigo:#4B45FF;--cyan:#2EE6D6;
+    --turq:#14C8BA;--ok:#15803D;--bad:#DC2626;--grad:linear-gradient(115deg,#A26BFF 0%,#4B45FF 48%,#19D3C5 100%);color-scheme:light}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Sora,system-ui,sans-serif}
-a{color:var(--cyan)}
+a{color:#0B958B}
 button,input,select{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
-header{border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(6,8,34,.9);backdrop-filter:blur(10px);z-index:10}
+header{border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(255,255,255,.9);backdrop-filter:blur(10px);z-index:10}
 .hrow{display:flex;align-items:center;gap:14px;padding:14px 0;flex-wrap:wrap}
 .hrow img{height:26px}
 .hrow h1{font-size:17px;margin:0;font-weight:600;color:var(--soft)}
@@ -34,7 +34,7 @@ h2 small{font-size:12.5px;font-weight:500;color:var(--faint)}
 h3{font-size:15px;margin:0 0 12px;font-weight:600}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px 20px;min-width:0}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px}
-.stat{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:0 10px 30px -20px rgba(15,30,42,.3)}
 .stat .l{font-size:12.5px;color:var(--soft)}.stat .v{font-size:28px;font-weight:700;line-height:1.15;margin-top:2px;font-variant-numeric:tabular-nums}
 .stat .d{font-size:12px;margin-top:2px;color:var(--faint)}.up{color:var(--ok)}.down{color:var(--bad)}
 .stat.live .v{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -50,7 +50,7 @@ h3{font-size:15px;margin:0 0 12px;font-weight:600}
 .heat div{aspect-ratio:1;border-radius:3px;background:var(--surface-2)}
 .heat .h{background:none;color:var(--faint);display:flex;align-items:center;justify-content:center;aspect-ratio:auto}
 .aviso{border:1px solid var(--line2);border-radius:14px;padding:12px 16px;background:var(--surface-2);font-size:14px}
-.aviso.err{border-color:rgba(255,122,133,.5);color:#ffc2c7}
+.aviso.err{border-color:rgba(220,38,38,.4);color:#B91C1C;background:#FEF2F2}
 .login{max-width:380px;margin:12vh auto 0;text-align:center}
 .login input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line2);background:var(--surface);margin:16px 0 10px}
 .login .btn{width:100%;padding:11px}
@@ -78,7 +78,7 @@ const CANAL={'Direct':'Directo','Organic Search':'Búsqueda en Google','Organic 
 const DISP={desktop:'Compu',pc:'Compu',mobile:'Celular',tablet:'Tablet'};
 let clave=ss.get('flower_stats_clave'),dias=+(st.get('flower_stats_dias')||28),D=null,C=null;
 
-function login(err){$('#app').innerHTML=`<div class="wrap"><form class="login" id="lf"><img src="assets/logo-flower.png" alt="FloWer" style="height:34px"><h1 style="font-size:22px;margin:18px 0 0">Estadísticas del sitio</h1><p class="muted small">Solo para vos. Juntamos Google Analytics y Microsoft Clarity.</p><input type="password" id="lc" placeholder="Clave" autocomplete="current-password" aria-label="Clave"><button class="btn pri">Entrar</button>${err?`<p class="aviso err" style="margin-top:14px">${esc(err)}</p>`:''}</form></div>`;
+function login(err){$('#app').innerHTML=`<div class="wrap"><form class="login" id="lf"><img src="assets/logo-flower-oscuro.png" alt="FloWer" style="height:34px"><h1 style="font-size:22px;margin:18px 0 0">Estadísticas del sitio</h1><p class="muted small">Solo para vos. Juntamos Google Analytics y Microsoft Clarity.</p><input type="password" id="lc" placeholder="Clave" autocomplete="current-password" aria-label="Clave"><button class="btn pri">Entrar</button>${err?`<p class="aviso err" style="margin-top:14px">${esc(err)}</p>`:''}</form></div>`;
  $('#lc').focus();$('#lf').onsubmit=e=>{e.preventDefault();clave=$('#lc').value;cargar()}}
 
 async function api(body){const r=await fetch('/api/estadisticas',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({clave,...body})});let d={};try{d=await r.json()}catch{d={error:'El servidor no respondió bien ('+r.status+'). ¿Está publicada la función?'}}if(r.status===401){ss.set('flower_stats_clave','');throw Object.assign(new Error(d.error||'Clave incorrecta.'),{login:true})}if(!r.ok)throw new Error(d.error||'Error '+r.status);return d}
@@ -96,16 +96,16 @@ function linea(rows){if(!rows.length)return '<p class="muted small">Todavía sin
  const path=k=>rows.map((r,i)=>(i?'L':'M')+x(i).toFixed(1)+','+y(r[k]).toFixed(1)).join(' ');
  const lab=d=>d.slice(6,8)+'/'+d.slice(4,6);const step=Math.ceil(rows.length/8);
  return `<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Sesiones y usuarios por día"><defs><linearGradient id="gl" x1="0" x2="1"><stop offset="0" stop-color="#A26BFF"/><stop offset=".5" stop-color="#4B45FF"/><stop offset="1" stop-color="#19D3C5"/></linearGradient></defs>
- ${[0,.5,1].map(f=>`<line x1="${P}" x2="${W-P}" y1="${y(mx*f)}" y2="${y(mx*f)}" stroke="rgba(242,241,250,.08)"/><text x="${P-6}" y="${y(mx*f)+4}" fill="#71759C" font-size="10" text-anchor="end">${Math.round(mx*f)}</text>`).join('')}
+ ${[0,.5,1].map(f=>`<line x1="${P}" x2="${W-P}" y1="${y(mx*f)}" y2="${y(mx*f)}" stroke="rgba(15,30,42,.08)"/><text x="${P-6}" y="${y(mx*f)+4}" fill="#71759C" font-size="10" text-anchor="end">${Math.round(mx*f)}</text>`).join('')}
  <path d="${path('sessions')}" fill="none" stroke="url(#gl)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
- <path d="${path('activeUsers')}" fill="none" stroke="#A7AACD" stroke-width="1.5" stroke-dasharray="4 4"/>
+ <path d="${path('activeUsers')}" fill="none" stroke="#8A97A3" stroke-width="1.5" stroke-dasharray="4 4"/>
  ${rows.map((r,i)=>`<circle cx="${x(i)}" cy="${y(r.sessions)}" r="3.5" fill="#2EE6D6"><title>${lab(r.date)}: ${r.sessions} sesiones, ${r.activeUsers} usuarios, ${r.screenPageViews} páginas</title></circle>${i%step===0?`<text x="${x(i)}" y="${H-8}" fill="#71759C" font-size="10" text-anchor="middle">${lab(r.date)}</text>`:''}`).join('')}
  </svg><div class="small muted"><span style="color:var(--cyan)">━</span> sesiones &nbsp; <span>┅</span> usuarios</div></div>`}
 function heat(rows){const m={};let mx=1;rows.forEach(r=>{const k=r.dayOfWeek+'|'+(+r.hour);m[k]=(m[k]||0)+r.sessions;mx=Math.max(mx,m[k])});const DW=[1,2,3,4,5,6,0],DN=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
  return `<div class="heat"><div class="h"></div>${Array.from({length:24},(_,h)=>`<div class="h">${h%3===0?h:''}</div>`).join('')}${DW.map(d=>`<div class="h">${DN[d]}</div>${Array.from({length:24},(_,h)=>{const v=m[d+'|'+h]||0;return `<div title="${DN[d]} ${h} h: ${v} sesiones" style="${v?`background:rgba(46,230,214,${(.15+.85*v/mx).toFixed(2)})`:''}"></div>`}).join('')}`).join('')}</div>`}
 
 function render(){const g=D&&D.ga;const noMedir=st.get('flower_no_medir')==='1';
- let h=`<header><div class="wrap hrow"><a href="index.html"><img src="assets/logo-flower.png" alt="FloWer"></a><h1>Estadísticas</h1><span class="sp"></span><div class="seg" role="group" aria-label="Período">${[7,28,90].map(n=>`<button data-d="${n}" class="${n===dias?'on':''}">${n} días</button>`).join('')}</div><button class="btn" id="re">Actualizar</button></div></header><main class="wrap">`;
+ let h=`<header><div class="wrap hrow"><a href="index.html"><img src="assets/logo-flower-oscuro.png" alt="FloWer"></a><h1>Estadísticas</h1><span class="sp"></span><div class="seg" role="group" aria-label="Período">${[7,28,90].map(n=>`<button data-d="${n}" class="${n===dias?'on':''}">${n} días</button>`).join('')}</div><button class="btn" id="re">Actualizar</button></div></header><main class="wrap">`;
  if(D&&D.gaError)h+=`<div class="aviso err"><b>Analytics:</b> ${esc(D.gaError)}</div>`;
  if(g){const t=g.totales||{},a=g.anterior;const wa=(g.eventos||[]).find(e=>e.eventName==='clic_whatsapp');const demos=(g.eventos||[]).filter(e=>e.eventName.startsWith('abrir_demo_'));
   h+=`<div class="stats"><div class="stat live"><div class="l">En el sitio ahora</div><div class="v">${n0(g.ahora)}</div><div class="d">últimos 30 minutos</div></div>
