@@ -10,7 +10,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#060822;--surface:#0E1238;--surface-2:#151A4A;--ink:#F2F1FA;--soft:#A7AACD;--faint:#71759C;--line:rgba(242,241,250,.10);--line2:rgba(242,241,250,.18);--violet:#A26BFF;--indigo:#4B45FF;--cyan:#5CEFF2;--ok:#4ADE80;--bad:#FF7A85;--grad:linear-gradient(115deg,#A26BFF 0%,#4B45FF 52%,#4FDDF0 100%);color-scheme:dark}
+:root{--bg:#060822;--surface:#0E1238;--surface-2:#151A4A;--ink:#F2F1FA;--soft:#A7AACD;--faint:#71759C;--line:rgba(242,241,250,.10);--line2:rgba(242,241,250,.18);--violet:#A26BFF;--indigo:#4B45FF;--cyan:#2EE6D6;
+    --turq:#14C8BA;--ok:#4ADE80;--bad:#FF7A85;--grad:linear-gradient(115deg,#A26BFF 0%,#4B45FF 48%,#19D3C5 100%);color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Sora,system-ui,sans-serif}
 a{color:var(--cyan)}
@@ -94,14 +95,14 @@ function linea(rows){if(!rows.length)return '<p class="muted small">Todavía sin
  const W=760,H=200,P=28;const mx=Math.max(1,...rows.map(r=>r.sessions));const x=i=>P+(rows.length===1?0:(W-P*2)*i/(rows.length-1));const y=v=>H-P-(H-P*2)*v/mx;
  const path=k=>rows.map((r,i)=>(i?'L':'M')+x(i).toFixed(1)+','+y(r[k]).toFixed(1)).join(' ');
  const lab=d=>d.slice(6,8)+'/'+d.slice(4,6);const step=Math.ceil(rows.length/8);
- return `<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Sesiones y usuarios por día"><defs><linearGradient id="gl" x1="0" x2="1"><stop offset="0" stop-color="#A26BFF"/><stop offset=".5" stop-color="#4B45FF"/><stop offset="1" stop-color="#4FDDF0"/></linearGradient></defs>
+ return `<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Sesiones y usuarios por día"><defs><linearGradient id="gl" x1="0" x2="1"><stop offset="0" stop-color="#A26BFF"/><stop offset=".5" stop-color="#4B45FF"/><stop offset="1" stop-color="#19D3C5"/></linearGradient></defs>
  ${[0,.5,1].map(f=>`<line x1="${P}" x2="${W-P}" y1="${y(mx*f)}" y2="${y(mx*f)}" stroke="rgba(242,241,250,.08)"/><text x="${P-6}" y="${y(mx*f)+4}" fill="#71759C" font-size="10" text-anchor="end">${Math.round(mx*f)}</text>`).join('')}
  <path d="${path('sessions')}" fill="none" stroke="url(#gl)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
  <path d="${path('activeUsers')}" fill="none" stroke="#A7AACD" stroke-width="1.5" stroke-dasharray="4 4"/>
- ${rows.map((r,i)=>`<circle cx="${x(i)}" cy="${y(r.sessions)}" r="3.5" fill="#5CEFF2"><title>${lab(r.date)}: ${r.sessions} sesiones, ${r.activeUsers} usuarios, ${r.screenPageViews} páginas</title></circle>${i%step===0?`<text x="${x(i)}" y="${H-8}" fill="#71759C" font-size="10" text-anchor="middle">${lab(r.date)}</text>`:''}`).join('')}
+ ${rows.map((r,i)=>`<circle cx="${x(i)}" cy="${y(r.sessions)}" r="3.5" fill="#2EE6D6"><title>${lab(r.date)}: ${r.sessions} sesiones, ${r.activeUsers} usuarios, ${r.screenPageViews} páginas</title></circle>${i%step===0?`<text x="${x(i)}" y="${H-8}" fill="#71759C" font-size="10" text-anchor="middle">${lab(r.date)}</text>`:''}`).join('')}
  </svg><div class="small muted"><span style="color:var(--cyan)">━</span> sesiones &nbsp; <span>┅</span> usuarios</div></div>`}
 function heat(rows){const m={};let mx=1;rows.forEach(r=>{const k=r.dayOfWeek+'|'+(+r.hour);m[k]=(m[k]||0)+r.sessions;mx=Math.max(mx,m[k])});const DW=[1,2,3,4,5,6,0],DN=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
- return `<div class="heat"><div class="h"></div>${Array.from({length:24},(_,h)=>`<div class="h">${h%3===0?h:''}</div>`).join('')}${DW.map(d=>`<div class="h">${DN[d]}</div>${Array.from({length:24},(_,h)=>{const v=m[d+'|'+h]||0;return `<div title="${DN[d]} ${h} h: ${v} sesiones" style="${v?`background:rgba(92,239,242,${(.15+.85*v/mx).toFixed(2)})`:''}"></div>`}).join('')}`).join('')}</div>`}
+ return `<div class="heat"><div class="h"></div>${Array.from({length:24},(_,h)=>`<div class="h">${h%3===0?h:''}</div>`).join('')}${DW.map(d=>`<div class="h">${DN[d]}</div>${Array.from({length:24},(_,h)=>{const v=m[d+'|'+h]||0;return `<div title="${DN[d]} ${h} h: ${v} sesiones" style="${v?`background:rgba(46,230,214,${(.15+.85*v/mx).toFixed(2)})`:''}"></div>`}).join('')}`).join('')}</div>`}
 
 function render(){const g=D&&D.ga;const noMedir=st.get('flower_no_medir')==='1';
  let h=`<header><div class="wrap hrow"><a href="index.html"><img src="assets/logo-flower.png" alt="FloWer"></a><h1>Estadísticas</h1><span class="sp"></span><div class="seg" role="group" aria-label="Período">${[7,28,90].map(n=>`<button data-d="${n}" class="${n===dias?'on':''}">${n} días</button>`).join('')}</div><button class="btn" id="re">Actualizar</button></div></header><main class="wrap">`;
