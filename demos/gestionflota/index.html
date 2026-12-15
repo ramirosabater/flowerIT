@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es" data-theme="light">
 <head>
-<!-- base: 70ac49e · 2026-11-12 -->
+<!-- base: 354d42d · 2026-12-11 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#223C7E">
@@ -739,6 +739,17 @@ body{padding-top:42px;}
 .panel{overflow-x:auto;}
 .dest-tot{font-size:11px; color:var(--muted); margin-top:3px; font-family:"IBM Plex Mono",monospace;}
 tr.art-low td{background:color-mix(in srgb, var(--danger) 6%, var(--surface));}
+.mu-table td.mu-ok{background:color-mix(in srgb, #16a34a 13%, var(--surface)); color:#166534;}
+.mu-table td.mu-fuera{background:#fde68a; color:#713f12; font-weight:700;}
+.mu-table th, .mu-table td{white-space:nowrap; font-size:12.5px;}
+.mu-key{display:inline-block; width:14px; height:14px; border-radius:4px; vertical-align:-2px; margin-right:4px;} .mu-key.ok{background:color-mix(in srgb, #16a34a 25%, var(--surface));} .mu-key.fuera{background:#fde68a;}
+.mu-aviso{font-size:13px; padding:8px 12px; border-radius:10px; margin:0 0 10px; background:var(--surface); border:1px solid var(--border);} .mu-aviso.ok{border-color:color-mix(in srgb, #16a34a 40%, var(--border));} .mu-aviso.fuera{background:#fef3c7; border-color:#f59e0b; color:#713f12;}
+.mu-grupo{border:1px solid var(--border); border-radius:10px; padding:6px 10px 8px; margin:10px 0 0;} .mu-grupo legend{font-weight:600; font-size:13px; padding:0 4px;} .mu-grupo legend span{font-weight:400; font-size:11.5px; color:var(--muted);}
+.mu-campos{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px;} .mu-campos input, .mu-campos select{width:100%;} .mu-u{text-transform:none; letter-spacing:0;} .mu-ref{font-size:11px; color:var(--muted); margin-top:2px;}
+#mu-overlay input.mu-ok, #mu-overlay select.mu-ok{background:color-mix(in srgb, #16a34a 13%, var(--surface));} #mu-overlay input.mu-fuera, #mu-overlay select.mu-fuera{background:#fde68a;} #mu-overlay input.mu-mal{outline:2px solid var(--danger);}
+@media (max-width:560px){ .mu-campos{grid-template-columns:1fr 1fr;} #mu-overlay .crew-fields{grid-template-columns:1fr 1fr !important;} }
+.liva-avisos{font-size:12.5px; margin:6px 0 10px; line-height:1.6;}
+.rs-mail{border:1px solid var(--border); border-radius:12px; padding:12px; margin-top:10px; font-size:13px;} .rs-mail-h{font-weight:700; margin-bottom:8px;} .rs-k{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:8px;} .rs-k div{background:var(--bg, #f6f8fb); border-radius:8px; padding:8px;} .rs-k span{display:block; font-size:12px;} .rs-k b{display:block; font-size:17px;} .rs-k small{color:var(--muted); font-size:11px;} .rs-mail ul{margin:10px 0 0; padding-left:18px;}
 .oc-badge.anulada{background:color-mix(in srgb, var(--danger) 14%, var(--surface)); color:var(--danger);}
 .oc-badge.ch-en_cartera{background:color-mix(in srgb, var(--accent) 16%, var(--surface)); color:var(--accent);}
 .oc-badge.ch-depositado,.oc-badge.ch-debitado{background:color-mix(in srgb, var(--chart-route) 16%, var(--surface)); color:var(--chart-route);}
@@ -2124,10 +2135,10 @@ function makeCombo(rootId, onPick){
 // ================== COMPRAS ==================
 function comprasSub(tab){
   state.comprasTab = tab;
-  ['proveedores','compra','oc','art','sol','rec','seg'].forEach(t => { if(!$('csec-'+t)) return; $('csec-'+t).hidden = t!==tab; $('ctab-'+t).classList.toggle('active', t===tab); });
+  ['proveedores','compra','oc','art','sol','rec','seg','liva'].forEach(t => { if(!$('csec-'+t)) return; $('csec-'+t).hidden = t!==tab; $('ctab-'+t).classList.toggle('active', t===tab); });
 }
 ['proveedores','compra','oc'].forEach(t => $('ctab-'+t).addEventListener('click', () => comprasSub(t)));
-function renderCompras(){ comprasSub(state.comprasTab); renderProveedores(); renderFacturas(); renderOCs(); renderArticulos(); if($('sol-body')){ renderSolicitudes(); renderRecepciones(); renderSeguimiento(); } }
+function renderCompras(){ comprasSub(state.comprasTab); renderProveedores(); renderFacturas(); renderOCs(); renderArticulos(); if($('sol-body')){ renderSolicitudes(); renderRecepciones(); renderSeguimiento(); } if($('liva-body')) renderLibroIva(); }
 
 function renderProveedores(){
   const q = $('prov-search').value.trim().toLowerCase();
@@ -3253,6 +3264,159 @@ $('pe-ok').addEventListener('click', () => closeOverlay('perm-overlay'));
 GUIAS.administracion.splice(1, 0, ['Solicitudes y seguimiento de compras','El jefe de sector pide, Compras genera la orden y registra la recepción. El seguimiento muestra lo demorado.',()=>{ state.comprasTab='seg'; switchView('compras'); }]);
 GUIAS.administracion.push(['Importar el extracto del banco','Lo que ya estaba queda conciliado y lo nuevo se registra, sin duplicar.',()=>{ switchView('tesoreria'); setTimeout(() => $('import-extracto-btn').click(), 150); }]);
 GUIAS.administracion.push(['Factura de combustible','Compras → + Nueva compra → ⛽ Leer factura de combustible: móvil, patente, chofer, km e impuestos.',()=>{ state.comprasTab='compra'; switchView('compras'); setTimeout(() => { openFacturaModal(null); }, 150); }]);
+
+
+// ---------------- Calidad: Muestreo diario (planilla de controles del agua, lavado y llenado) ----------------
+const MU_GRUPOS = [['red','Agua de red','Semanal'],['tanque','Tanque de almacenamiento','Diaria'],['filtro','Filtro de carbón activado','Diaria'],['tratada','Agua tratada','En cada producción'],['lavado','Lavado de sifones','En cada producción'],['clo2','Dióxido de cloro (ClO₂)','En cada producción'],['llenado','Llenado','En cada producción'],['presion','Presión de sifones','En cada producción'],['dispenser','Dispensers F/C','Semanal']];
+const MU_PAR = [
+  { k:'red_cond', g:'red', l:'Conductividad', c:'Cond. red', u:'µS/cm', t:'num', dec:0, ref:'sin referencia', base:310, var:40 },
+  { k:'red_cl', g:'red', l:'Cloro (Cl₂)', c:'Cl₂ red', u:'ppm', t:'check', ref:'< 5 ppm' },
+  { k:'tanque_cl', g:'tanque', l:'Cloro (Cl₂)', c:'Cl₂ tanque', u:'ppm', t:'check', ref:'< 5 ppm' },
+  { k:'filtro', g:'filtro', l:'Estado', c:'Filtro', t:'check', ref:'sin fugas', si:'Sin fugas', no:'Con fugas' },
+  { k:'trat_cond', g:'tratada', l:'Conductividad', c:'Cond. tratada', u:'µS/cm', t:'num', dec:0, max:45, ref:'< 45 µS/cm', base:30, var:14 },
+  { k:'trat_na', g:'tratada', l:'Sodio (Na)', c:'Na', u:'mg/L', t:'num', dec:1, min:4, max:9, ref:'4 a 9 mg/L', base:6.5, var:2.8 },
+  { k:'lav_temp', g:'lavado', l:'Temperatura del agua de lavado', c:'Temp. lavado', u:'ºC', t:'num', dec:0, min:65, ref:'> 65 ºC', base:72, var:8 },
+  { k:'enj1', g:'lavado', l:'Producto 1º enjuague', c:'1º enj.', u:'gotas', t:'num', dec:0, min:8, ref:'> 8 gotas', base:10, var:2.4 },
+  { k:'enj2_cl', g:'lavado', l:'Cloro 2º enjuague', c:'2º enj. Cl', u:'ppm', t:'check', ref:'> 5 ppm' },
+  { k:'enj3_pa', g:'lavado', l:'Peracético 3º enjuague', c:'3º enj. PA', t:'check', ref:'0,5 % a 1 %' },
+  { k:'clo2_kit', g:'clo2', l:'ClO₂ (kit)', c:'ClO₂ kit', u:'ppm', t:'num', dec:2, min:0.10, max:0.30, ref:'0,10 a 0,30 ppm', base:0.2, var:0.11 },
+  { k:'clo2_fot', g:'clo2', l:'ClO₂ (fotómetro)', c:'ClO₂ fotóm.', u:'ppm', t:'num', dec:2, min:0.10, max:0.30, ref:'0,10 a 0,30 ppm', base:0.2, var:0.11 },
+  { k:'picos', g:'llenado', l:'Sin rebalse de picos', c:'Picos', t:'check', ref:'OK', si:'OK', no:'No OK' },
+  { k:'pres_ret', g:'presion', l:'Retornables', c:'Presión ret.', u:'bar', t:'check', ref:'> 5 bar' },
+  { k:'pres_desc', g:'presion', l:'Descartables', c:'Presión desc.', u:'bar', t:'check', ref:'> 5 bar' },
+  { k:'disp_pa', g:'dispenser', l:'Peracético', c:'PA dispenser', u:'%', t:'num', dec:1, min:0.5, max:1, ref:'0,5 % a 1 %', base:0.75, var:0.3 }
+];
+const MU_RESP = ['M. Paredes','L. Acuña','V. Sosa','J. Herrera'];
+function muEval(p, v){ if(v==null || v==='') return 'sd'; if(v==='ok') return 'ok'; if(v==='no') return 'fuera'; const n = Number(v); if(isNaN(n)) return 'sd'; if(p.t==='check') return 'ok'; if(p.min!=null && n<p.min) return 'fuera'; if(p.max!=null && n>p.max) return 'fuera'; return 'ok'; }
+function muShow(p, v){ if(v==null || v==='') return ''; if(v==='ok') return p.si||'✓'; if(v==='no') return p.no||'✗'; return Number(v).toLocaleString('es-AR', { minimumFractionDigits:p.dec||0, maximumFractionDigits:p.dec||0 }); }
+const muFuera = m => MU_PAR.filter(p => muEval(p, m.v[p.k])==='fuera');
+const muLote = f => { const d = parseDate(f), i = new Date(d.getFullYear(), 0, 1); return Math.round((d-i)/864e5)+1; };
+state.muestreos = [];
+(function(){ const R2 = rng(20261210), pick2 = arr => arr[Math.floor(R2()*arr.length)];
+  for(let d=-120; d<=0; d++){ const f = offsetDate(d); const wd = parseDate(f).getDay(); if(wd===0 || (wd===6 && R2()<0.6)) continue; if(d===0 && NOW.getHours()<9) continue;
+    const semanal = wd===1; const v = {};
+    MU_PAR.forEach(p => { if((p.g==='red' || p.g==='dispenser') && !semanal) return;
+      if(p.t==='check'){ v[p.k] = R2()<0.008 ? 'no' : 'ok'; return; }
+      let x = p.base + (R2()-0.5)*p.var*1.6; if(R2()<0.012){ x = p.max!=null ? p.max*(1.05+R2()*0.2) : p.min*(0.85+R2()*0.1); }
+      v[p.k] = Math.round(x*Math.pow(10,p.dec))/Math.pow(10,p.dec); });
+    state.muestreos.push({ id:'mu'+d, fecha:f, hora:String(8+Math.floor(R2()*3)).padStart(2,'0')+':'+String(Math.floor(R2()*60)).padStart(2,'0'), lote:muLote(f), resp:pick2(MU_RESP), v, obs:'' });
+  }
+  state.muestreos.sort((a,b) => (b.fecha+b.hora).localeCompare(a.fecha+a.hora));
+})();
+let muVer = '';
+mkView('muestreo', '<div class="toolbar"><div style="font-size:12.5px; color:var(--ink-2);">Muestreo diario: agua, lavado, ClO₂, llenado y presiones. Lo que está dentro de la referencia se ve en verde; lo que queda afuera, en amarillo.</div></div>'+
+  '<div class="compras-section-head"><h3>Muestreos <span class="prov-count" id="mu-cnt"></span></h3><div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;"><select id="mu-ver" class="scope-select" style="max-width:230px;" aria-label="Qué muestreos ver"><option value="">Todos los muestreos</option><option value="fuera">Solo con algo fuera de referencia</option></select><button class="btn" id="mu-csv">⬇ CSV</button><button class="btn primary edit-action" id="mu-new">+ Nuevo muestreo</button></div></div>'+
+  '<div class="mu-hoy" id="mu-hoy"></div>'+
+  '<div class="day-wrap"><table class="day-table mu-table"><thead><tr id="mu-head"></tr></thead><tbody id="mu-body"></tbody></table></div>'+
+  '<div class="legend"><div class="item"><span class="mu-key ok"></span> dentro de la referencia</div><div class="item"><span class="mu-key fuera"></span> fuera de la referencia</div><div class="item">Vacío: no se midió (el agua de red y los dispensers se miden una vez por semana)</div><div class="item">Los operarios también lo cargan desde el fichaje, con su legajo y PIN</div></div>');
+EXTRA_RENDER.muestreo = function(){
+  const L = state.muestreos.filter(m => !muVer || muFuera(m).length).slice(0, 60);
+  $('mu-cnt').textContent = '· '+state.muestreos.length+' en los últimos 4 meses';
+  const hoy = state.muestreos.find(m => m.fecha===TODAY); const fh = hoy ? muFuera(hoy) : [];
+  $('mu-hoy').innerHTML = hoy ? '<div class="mu-aviso '+(fh.length?'fuera':'ok')+'">'+(fh.length ? '⚠ Muestreo de hoy (lote '+hoy.lote+'): <b>'+fh.length+' fuera de referencia</b>: '+fh.map(p => esc(p.c)).join(', ')+'.' : '✓ Muestreo de hoy (lote '+hoy.lote+'): todo dentro de la referencia.')+'</div>'
+    : '<div class="mu-aviso">Todavía no se cargó el muestreo de hoy (lote '+muLote(TODAY)+').</div>';
+  $('mu-head').innerHTML = '<th>Fecha</th><th>Lote</th><th>Responsable</th>'+MU_PAR.map(p => '<th title="'+esc(MU_GRUPOS.find(g => g[0]===p.g)[1]+' · '+p.l+' · ref. '+p.ref)+'">'+esc(p.c)+'</th>').join('');
+  $('mu-body').innerHTML = L.length ? L.map(m => '<tr class="day-row" data-mu="'+m.id+'"><td style="white-space:nowrap">'+fmtShort(m.fecha)+' '+m.hora+'</td><td class="num">'+m.lote+'</td><td style="white-space:nowrap">'+esc(m.resp)+'</td>'+MU_PAR.map(p => { const e = muEval(p, m.v[p.k]); return '<td class="num mu-'+e+'">'+muShow(p, m.v[p.k])+'</td>'; }).join('')+'</tr>').join('')
+    : '<tr><td colspan="'+(MU_PAR.length+3)+'" class="bar-empty">No hay muestreos con algo fuera de referencia.</td></tr>';
+};
+const fmtShort = f => f.slice(8,10)+'/'+f.slice(5,7);
+$('mu-ver').addEventListener('change', ev => { muVer = ev.target.value; EXTRA_RENDER.muestreo(); });
+$('mu-csv').addEventListener('click', () => csvDownload('muestreo-diario', [['Fecha','Hora','Lote','Responsable'].concat(MU_PAR.map(p => p.c+(p.u?' ('+p.u+')':'')))].concat(state.muestreos.map(m => [m.fecha.split('-').reverse().join('/'), m.hora, m.lote, m.resp].concat(MU_PAR.map(p => muShow(p, m.v[p.k])))))));
+mkOverlay('mu-overlay', '<h3 id="mu-tit">Nuevo muestreo</h3><div class="sub">Cargá lo que se midió; lo que no se midió queda vacío. Al salir de cada casillero se pinta: verde si está dentro de la referencia, amarillo si no.</div>'+
+  '<div class="crew-fields" style="grid-template-columns:1fr 1fr 1fr;"><div class="field"><label for="mu-f">Fecha</label><input type="date" id="mu-f"></div><div class="field"><label for="mu-h">Hora</label><input type="time" id="mu-h"></div><div class="field"><label for="mu-r">Responsable</label><select id="mu-r">'+MU_RESP.map(r => '<option>'+r+'</option>').join('')+'</select></div></div>'+
+  MU_GRUPOS.map(g => '<fieldset class="mu-grupo"><legend>'+g[1]+' <span>'+g[2]+'</span></legend><div class="mu-campos">'+MU_PAR.filter(p => p.g===g[0]).map(p => '<div class="field"><label for="mu-'+p.k+'">'+esc(p.l)+(p.u?' <span class="mu-u">('+esc(p.u)+')</span>':'')+'</label>'+(p.t==='check' ? '<select id="mu-'+p.k+'" data-mu-k="'+p.k+'"><option value="">No se midió</option><option value="ok">'+esc(p.si||'Conforme')+'</option><option value="no">'+esc(p.no||'No conforme')+'</option></select>' : '<input id="mu-'+p.k+'" data-mu-k="'+p.k+'" inputmode="decimal" placeholder="ref. '+esc(p.ref)+'">')+'<div class="mu-ref">ref. '+esc(p.ref)+'</div></div>').join('')+'</div></fieldset>').join('')+
+  '<div class="field"><label for="mu-obs">Observaciones</label><input id="mu-obs" maxlength="200"></div><div class="modal-actions"><button class="btn" id="mu-cancel">Cancelar</button><button class="btn primary" id="mu-save">Guardar muestreo</button></div>', 720);
+let muEdit = null;
+function muPintar(el){ const p = MU_PAR.find(x => x.k===el.dataset.muK); const raw = el.value.trim().replace(',', '.'); const v = p.t==='check' ? el.value : (raw==='' ? '' : (isNaN(Number(raw)) ? 'x' : Number(raw)));
+  el.classList.remove('mu-ok','mu-fuera','mu-mal'); if(v==='x') el.classList.add('mu-mal'); else { const e = muEval(p, v); if(e!=='sd') el.classList.add('mu-'+e); } }
+function openMuestreo(id){ muEdit = id ? state.muestreos.find(m => m.id===id) : null; const m = muEdit;
+  $('mu-tit').textContent = m ? 'Muestreo del '+m.fecha.split('-').reverse().join('/')+' · lote '+m.lote : 'Nuevo muestreo';
+  $('mu-f').value = m ? m.fecha : TODAY; $('mu-h').value = m ? m.hora : String(NOW.getHours()).padStart(2,'0')+':'+String(NOW.getMinutes()).padStart(2,'0'); $('mu-r').value = m ? m.resp : MU_RESP[0]; $('mu-obs').value = m ? m.obs : '';
+  MU_PAR.forEach(p => { const el = $('mu-'+p.k); const v = m ? m.v[p.k] : ''; el.value = v==null ? '' : (p.t==='check' ? v : String(v).replace('.', ',')); muPintar(el); });
+  openOverlay('mu-overlay'); }
+$('mu-overlay').addEventListener('change', ev => { if(ev.target.dataset && ev.target.dataset.muK) muPintar(ev.target); });
+$('mu-overlay').addEventListener('input', ev => { if(ev.target.dataset && ev.target.dataset.muK) muPintar(ev.target); });
+$('mu-new').addEventListener('click', () => openMuestreo(null));
+$('mu-body').addEventListener('click', ev => { const r = ev.target.closest('[data-mu]'); if(r) openMuestreo(r.dataset.mu); });
+$('mu-cancel').addEventListener('click', () => closeOverlay('mu-overlay'));
+$('mu-save').addEventListener('click', () => {
+  const v = {}; let mal = null; MU_PAR.forEach(p => { const el = $('mu-'+p.k); if(p.t==='check'){ if(el.value) v[p.k] = el.value; return; } const raw = el.value.trim().replace(',', '.'); if(raw==='') return; if(isNaN(Number(raw))){ mal = mal || p; return; } v[p.k] = Number(raw); });
+  if(mal) return showToast('Revisá '+mal.l+': no es un número.');
+  if(!Object.keys(v).length) return showToast('Cargá al menos un valor medido.');
+  const f = $('mu-f').value || TODAY; const o = { fecha:f, hora:$('mu-h').value||'09:00', lote:muLote(f), resp:$('mu-r').value, v, obs:$('mu-obs').value.trim() };
+  if(muEdit) Object.assign(muEdit, o); else state.muestreos.unshift(Object.assign({ id:'mu-n'+(state.seq++) }, o));
+  state.muestreos.sort((a,b) => (b.fecha+b.hora).localeCompare(a.fecha+a.hora));
+  const fu = muFuera(o); closeOverlay('mu-overlay'); showToast(fu.length ? 'Muestreo guardado. '+fu.length+' fuera de referencia, marcado en amarillo: '+fu.map(p => p.c).join(', ')+'.' : 'Muestreo guardado: todo dentro de la referencia.'); rerender(); });
+$('tab-ncpac').insertAdjacentHTML('afterend', '<button class="viewtab" id="tab-muestreo">Muestreo diario</button>');
+VIEWS.push('muestreo'); $('tab-muestreo').addEventListener('click', () => switchView('muestreo'));
+AREAS.find(a => a.id==='calidad').tabs.splice(2, 0, 'muestreo');
+AREAS.find(a => a.id==='calidad').desc = 'Reclamos de producto terminado, muestreo diario, acciones de mejora e indicadores.';
+(function(){ const c = document.querySelector('[data-area="calidad"] .hc-d'); if(c) c.textContent = AREAS.find(a => a.id==='calidad').desc; })();
+GUIAS.calidad.splice(3, 0, ['Muestreo diario','+ Nuevo muestreo: lo que queda fuera de referencia se pinta en amarillo al toque.',()=>{ switchView('muestreo'); setTimeout(() => openMuestreo(null), 150); }]);
+
+// Indicadores de calidad: también los del muestreo diario
+(function(){
+  const v = $('view-calidash'); v.querySelector('.dash-grid').insertAdjacentHTML('beforeend', '<div class="panel"><h4>Muestreo diario · % con todo en referencia</h4><div id="cq-mu-mes"></div></div><div class="panel"><h4>Fuera de referencia por parámetro · 90 días</h4><div id="cq-mu-par"></div></div>');
+  const base = EXTRA_RENDER.calidash;
+  EXTRA_RENDER.calidash = function(){ base();
+    const ms = lastMonths(4); $('cq-mu-mes').innerHTML = bars(ms.map(m => { const l = state.muestreos.filter(x => monthKey(x.fecha)===m); return l.length ? { label:mLabel(m), count:Math.round(l.filter(x => !muFuera(x).length).length/l.length*100) } : null; }).filter(Boolean), { fill:'var(--chart-route)', fmt:r => r.count+'%' });
+    const d90 = offsetDate(-90), c = {}; state.muestreos.filter(x => x.fecha>=d90).forEach(x => muFuera(x).forEach(p => c[p.c] = (c[p.c]||0)+1));
+    $('cq-mu-par').innerHTML = bars(Object.keys(c).map(k => ({ label:k, count:c[k] })).sort((a,b) => b.count-a.count), { fill:'#d4a20b' });
+    const d30 = offsetDate(-30), l30 = state.muestreos.filter(x => x.fecha>=d30), ok30 = l30.filter(x => !muFuera(x).length).length;
+    $('cq-kpis').insertAdjacentHTML('beforeend', '<div class="kpi-tile tile-route"><div class="kpi-label">Muestreos en referencia (30 días)</div><div class="kpi-value">'+(l30.length?Math.round(ok30/l30.length*100):0)+'%</div></div>');
+  };
+})();
+// Dashboards: la lectura de Sifoncito suma el muestreo
+(function(){ const base = lecturas; lecturas = function(){ const L = base(); const d7 = offsetDate(-7); const l = state.muestreos.filter(x => x.fecha>=d7); const f = l.filter(x => muFuera(x).length).length;
+  L.push({ tono: f ? 'mal' : 'bien', texto:'Muestreo diario: '+(f ? '<b>'+f+' de '+l.length+' muestreos</b> de la última semana con algo fuera de referencia.' : 'la última semana, <b>todo dentro de la referencia</b>.') }); return L; }; })();
+
+// ---------------- Resumen semanal por mail (viernes 9:00) ----------------
+$('tb-lectura').insertAdjacentHTML('beforebegin', '<div class="toolbar"><div style="font-size:12.5px; color:var(--ink-2);">Los números de todas las áreas juntos</div><button class="btn" id="rs-btn">📧 Resumen semanal por mail</button></div>');
+mkOverlay('rs-overlay', '<h3>Resumen semanal por mail</h3><div class="sub">Todos los <b>viernes a las 9:00</b> sale un mail con los indicadores más importantes de cada área (Logística, Administración, Calidad, Comercial y RR.HH.) y lo que dice Sifoncito.</div>'+
+  '<label style="display:flex; gap:8px; align-items:center; font-weight:600; font-size:13.5px; margin:8px 0;"><input type="checkbox" id="rs-on" checked> Enviarlo todos los viernes a las 9:00</label>'+
+  '<div class="field"><label for="rs-para">Quiénes lo reciben (uno por renglón)</label><textarea id="rs-para" rows="3" style="width:100%">gerencia@gestionaustral.ejemplo.com.ar\nadministracion@gestionaustral.ejemplo.com.ar</textarea></div>'+
+  '<div id="rs-vista"></div><div class="modal-actions"><button class="btn" id="rs-cerrar">Cerrar</button><div style="display:flex; gap:8px; flex-wrap:wrap;"><button class="btn" id="rs-ver">👁 Ver cómo queda</button><button class="btn" id="rs-prueba">✉ Enviarme una prueba</button><button class="btn primary" id="rs-ok">Guardar</button></div></div>', 620);
+$('rs-btn').addEventListener('click', () => { $('rs-vista').innerHTML = ''; openOverlay('rs-overlay'); });
+$('rs-cerrar').addEventListener('click', () => closeOverlay('rs-overlay'));
+$('rs-ok').addEventListener('click', () => { closeOverlay('rs-overlay'); showToast($('rs-on').checked ? 'Listo: el resumen sale todos los viernes a las 9:00.' : 'Resumen semanal pausado.'); });
+$('rs-prueba').addEventListener('click', () => showToast('En el sistema real te llega ahora a tu mail, con "Prueba" en el asunto. En la demo no se envían mails.'));
+$('rs-ver').addEventListener('click', () => {
+  const d7 = offsetDate(-7), vj = state.trips.filter(t => t.date>d7 && t.date<=TODAY).length, gs = state.facturas.filter(f => f.estado!=='anulada' && f.fecha>d7 && f.fecha<=TODAY).reduce((s,f) => s+f.monto, 0);
+  const rec = state.reclamos.filter(r => r.estado==='Abierto').length, mu = state.muestreos.filter(x => x.fecha>d7), muf = mu.filter(x => muFuera(x).length).length, cm = COM.meses[COM.meses.length-1];
+  const K = [['🚛 Logística','Viajes de la semana',vj],['🧾 Administración','Compras de la semana',fmtM(gs)],['🔬 Calidad','Reclamos abiertos · muestreos fuera de ref.',rec+' · '+muf+' de '+mu.length],['📊 Comercial','Facturación del mes',fmtM(sumU(COM.real[cm]))]];
+  $('rs-vista').innerHTML = '<div class="rs-mail"><div class="rs-mail-h">Gestión Austral · Resumen de la semana</div><div class="rs-k">'+K.map(k => '<div><span>'+k[0]+'</span><b>'+k[2]+'</b><small>'+k[1]+'</small></div>').join('')+'</div><ul>'+lecturas().map(l => '<li>'+l.texto+'</li>').join('')+'</ul></div>'; });
+GUIAS.tableros.push(['Resumen semanal por mail','Los viernes a las 9:00 llega un mail con los números de todas las áreas.',()=>{ switchView('tableros'); setTimeout(() => $('rs-btn').click(), 150); }]);
+
+// ---------------- Compras → Libro IVA Digital (archivos de Comprobantes y Alícuotas para ARCA) ----------------
+$('ctab-seg').insertAdjacentHTML('afterend', '<button class="stabbtn" id="ctab-liva">Libro IVA</button>');
+$('csec-seg').insertAdjacentHTML('afterend', '<div id="csec-liva" hidden><div class="compras-section-head"><h3>Libro IVA Digital · Compras <span class="prov-count" id="liva-res"></span></h3><div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;"><input type="month" id="liva-mes" class="scope-select" aria-label="Período del libro" style="max-width:170px;"><button class="btn" id="liva-cbte">⬇ Comprobantes</button><button class="btn" id="liva-alic">⬇ Alícuotas</button></div></div><div class="liva-avisos" id="liva-av"></div>'+
+  '<div class="day-wrap"><table class="day-table"><thead><tr><th>Fecha</th><th>Comprobante</th><th>Proveedor</th><th>CUIT</th><th>Neto gravado</th><th>IVA</th><th>No gravado</th><th>Total</th></tr></thead><tbody id="liva-body"></tbody></table></div>'+
+  '<div class="legend"><div class="item">Los dos archivos salen con el formato que pide ARCA para importar en el Libro IVA Digital: se suben tal cual, sin pasar nada a mano</div><div class="item">A los monotributistas (factura C) no se les discrimina IVA: van sin alícuota</div></div></div>');
+$('ctab-liva').addEventListener('click', () => comprasSub('liva'));
+let livaMes = TODAY.slice(0,7);
+function livaRows(){ return state.facturas.filter(f => f.estado!=='anulada' && f.tipo!=='debito_interno' && monthKey(f.fecha)===livaMes).sort((a,b) => a.fecha.localeCompare(b.fecha)).map(f => {
+  const p = proveedorById(f.proveedorId) || {}; const mono = p.condIva==='Monotributo'; const n = String(f.numero||'').match(/(\d+)\D+(\d+)\s*$/);
+  const neto = mono ? 0 : (f.neto!=null ? f.neto : Math.round(f.monto/1.21*100)/100), iva = mono ? 0 : (f.iva!=null ? f.iva : Math.round((f.monto-neto)*100)/100), nog = mono ? f.monto : (f.nogravado||0);
+  return { f, p, tipo: mono ? '011' : '001', letra: mono ? 'C' : 'A', pv: n ? +n[1] : 0, nro: n ? +n[2] : 0, neto, iva, nog, ok: !!n && Math.abs(neto+iva+nog-f.monto) < 0.05 && /^\d{2}-?\d{8}-?\d$/.test(p.cuit||'') }; }); }
+function renderLibroIva(){ const R = livaRows(); $('liva-mes').value = livaMes;
+  const tot = k => R.reduce((s,r) => s+r[k], 0); const mal = R.filter(r => !r.ok).length;
+  $('liva-res').textContent = '· '+R.length+' comprobantes';
+  $('liva-av').innerHTML = R.length ? 'Neto gravado '+fmtMoney(tot('neto'))+' · IVA crédito fiscal <b>'+fmtMoney(tot('iva'))+'</b> · No gravado '+fmtMoney(tot('nog'))+(mal ? ' · <span style="color:var(--danger)">'+mal+' con datos para revisar (en rojo)</span>' : ' · todo listo para descargar') : 'No hay compras cargadas en este período.';
+  $('liva-body').innerHTML = R.length ? R.map(r => '<tr class="day-row"'+(r.ok?'':' style="background:color-mix(in srgb, var(--danger) 7%, transparent)"')+'><td>'+fmtShort(r.f.fecha)+'</td><td style="white-space:nowrap">Factura '+r.letra+' '+String(r.pv).padStart(5,'0')+'-'+String(r.nro).padStart(8,'0')+'</td><td>'+esc(r.p.nombre||'—')+'</td><td style="white-space:nowrap">'+esc(r.p.cuit||'')+'</td><td class="num">'+fmtMoney(r.neto)+'</td><td class="num">'+fmtMoney(r.iva)+'</td><td class="num">'+fmtMoney(r.nog)+'</td><td class="num"><b>'+fmtMoney(r.f.monto)+'</b></td></tr>').join('') : '<tr><td colspan="8" class="bar-empty">Sin comprobantes en el período.</td></tr>'; }
+const livaImp = n => String(Math.round(Math.abs(n)*100)).padStart(15,'0');
+const livaTxt = (s, w) => String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().slice(0,w).padEnd(w,' ');
+function livaBajar(tipo){ const R = livaRows().filter(r => r.ok); if(!R.length) return showToast('No hay comprobantes para descargar en este período.');
+  const L = R.map(r => { const cuit = (r.p.cuit||'').replace(/\D/g,'').padStart(20,'0'); const head = r.tipo+String(r.pv).padStart(5,'0')+String(r.nro).padStart(20,'0');
+    if(tipo==='alic') return r.letra==='C' ? null : head+'80'+cuit+livaImp(r.neto)+'0005'+livaImp(r.iva);
+    return r.f.fecha.replace(/-/g,'')+head+' '.repeat(16)+'80'+cuit+livaTxt(r.p.nombre||'',30)+livaImp(r.f.monto)+livaImp(r.letra==='C'?0:r.nog)+livaImp(0)+livaImp(0)+livaImp(0)+livaImp(0)+livaImp(0)+livaImp(0)+'PES'+'0001000000'+(r.letra==='C'?'0':'1')+(r.letra==='C'?'E':' ')+livaImp(r.iva)+livaImp(0)+'00000000000'+' '.repeat(30)+livaImp(0); }).filter(Boolean);
+  if(!L.length) return showToast('En este período no hay comprobantes con IVA discriminado.');
+  const name = 'LIBRO_IVA_DIGITAL_COMPRAS_'+(tipo==='alic'?'ALICUOTAS':'CBTE')+'_'+livaMes.replace('-','')+'.txt';
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([L.join('\r\n')+'\r\n'], {type:'text/plain'})); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 800);
+  showToast('Descargado '+name+' · listo para importar en ARCA'); }
+$('liva-mes').addEventListener('change', ev => { livaMes = ev.target.value || TODAY.slice(0,7); renderLibroIva(); });
+$('liva-cbte').addEventListener('click', () => livaBajar('cbte'));
+$('liva-alic').addEventListener('click', () => livaBajar('alic'));
+GUIAS.administracion.push(['Libro IVA Digital','Compras → Libro IVA: elegí el mes y bajá los dos archivos para importar en ARCA.',()=>{ state.comprasTab='liva'; switchView('compras'); }]);
 
 function seedNov(){ seedFacturasNov(); seedCompras(); seedAnticipo(); seedExtracto(); }
 

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<!-- base: 811bb42 · 2026-11-16 -->
+<!-- base: e4efd2c · 2026-12-07 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>SGRP · Demo con datos ficticios · FloWer</title>
@@ -2220,15 +2220,18 @@ let csTab='emitir',csQ='',_csP=[];
 function vCs(id){csTab=id==='emitidos'?'emitidos':'emitir';const q=csQ.trim().toLowerCase();const all=csPend();
  _csP=all.filter(x=>!q||cliName(x.cli).toLowerCase().includes(q));
  const E=DATA.cs.filter(x=>!q||String(x.n)===q||cliName(x.cli).toLowerCase().includes(q)).slice().reverse();
- return `<h1>Certificados al generador</h1><p class="sub">El certificado de disposición final que ${esc(EMP.corto)} le da a cada generador cuando vuelve el del operador: numerado con su RPGyOSP Nº ${esc(EMP.rpg)}, en original y duplicado.</p>
+ return `<h1>Certificados al generador</h1><p class="sub">El certificado de disposición final que ${esc(EMP.corto)} le da a cada generador cuando vuelve el del operador: numerado con su RPGyOSP Nº ${esc(EMP.rpg)}. Se imprime sobre la hoja preimpresa y lleva su número.</p>
  <div class="tabs"><button data-cst="emitir" class="${csTab==='emitir'?'on':''}">Para emitir (${all.length})</button><button data-cst="emitidos" class="${csTab==='emitidos'?'on':''}">Emitidos (${DATA.cs.length})</button></div>
- <div class="bar"><input type="search" id="csq" placeholder="${csTab==='emitir'?'Buscar generador':'Buscar por número o generador'}" value="${esc(csQ)}" style="flex:1;min-width:200px;max-width:360px" aria-label="Buscar">${csTab==='emitir'?`<span class="muted small">El próximo número es ${csNext}</span>`:''}</div>
- ${csTab==='emitir'?(_csP.length?`<div class="card"><div class="bar" style="justify-content:space-between;margin:0 0 8px"><span class="small muted">Generadores con el certificado del operador ya registrado y sin el certificado propio.</span><button class="pri" id="csAll">Emitir todos (${_csP.length})</button></div><div class="tw"><table><thead><tr><th>Generador</th><th>Certificado del operador</th><th>Operador</th><th>Manifiestos</th><th>Cantidad</th><th></th></tr></thead><tbody>${_csP.map((x,k)=>`<tr><td><b>${esc(cliName(x.cli))}</b></td><td style="white-space:nowrap">${esc(x.cdf)}<div class="small muted">${fd(x.cdfF)}</div></td><td>${esc(x.odf||'')}</td><td>${new Set(x.its.map(y=>y.m.id)).size}</td><td style="white-space:nowrap">${qtyTxt(x.its)}</td><td><button class="pri cse" data-k="${k}">Emitir</button></td></tr>`).join('')}</tbody></table></div></div>`:`<div class="card"><p class="muted" style="margin:0">${q?'No hay pendientes para esa búsqueda.':'No hay certificados para emitir: todo lo que volvió del operador ya tiene su certificado.'}</p></div>`)
+ <div class="bar"><input type="search" id="csq" placeholder="${csTab==='emitir'?'Buscar generador':'Buscar por número o generador'}" value="${esc(csQ)}" style="flex:1;min-width:200px;max-width:360px" aria-label="Buscar">${csTab==='emitir'?`<label class="small" style="display:flex;align-items:center;gap:6px">Nº de la hoja preimpresa<input id="csHoja" inputmode="numeric" value="${csHoja??csNext}" style="width:100px" aria-label="Número de la hoja preimpresa"></label>${csHoja!=null&&csHoja!==csNext?`<span class="muted small">El siguiente correlativo sería ${csNext}</span>`:''}`:''}</div>
+ ${csTab==='emitir'?(_csP.length?`<div class="card"><div class="bar" style="justify-content:space-between;margin:0 0 8px"><span class="small muted">Generadores con el certificado del operador ya registrado y sin el certificado propio.</span><button class="pri" id="csAll">Emitir todos (${_csP.length})</button></div>${_csP.length>1?`<p class="small muted" style="margin:0 0 8px">Si los emitís todos juntos van sobre las hojas ${csHoja??csNext} a ${(csHoja??csNext)+_csP.length-1}: fijate que estén en ese orden en la bandeja.</p>`:''}<div class="tw"><table><thead><tr><th>Generador</th><th>Certificado del operador</th><th>Operador</th><th>Manifiestos</th><th>Cantidad</th><th></th></tr></thead><tbody>${_csP.map((x,k)=>`<tr><td><b>${esc(cliName(x.cli))}</b></td><td style="white-space:nowrap">${esc(x.cdf)}<div class="small muted">${fd(x.cdfF)}</div></td><td>${esc(x.odf||'')}</td><td>${new Set(x.its.map(y=>y.m.id)).size}</td><td style="white-space:nowrap">${qtyTxt(x.its)}</td><td><button class="pri cse" data-k="${k}">Emitir</button></td></tr>`).join('')}</tbody></table></div></div>`:`<div class="card"><p class="muted" style="margin:0">${q?'No hay pendientes para esa búsqueda.':'No hay certificados para emitir: todo lo que volvió del operador ya tiene su certificado.'}</p></div>`)
  :`<div class="card"><div class="tw"><table><thead><tr><th>Nº</th><th>Fecha</th><th>Generador</th><th>Certificado del operador</th><th>Cantidad</th></tr></thead><tbody>${E.slice(0,150).map(x=>`<tr class="row" tabindex="0" data-csn="${x.n}"><td><b>${x.n}</b></td><td>${fd(x.f)}</td><td>${esc(cliName(x.cli))}</td><td style="white-space:nowrap">${esc(x.cdf)}</td><td style="white-space:nowrap">${qtyTxt(x.its)}</td></tr>`).join('')}</tbody></table></div>${E.length>150?`<p class="small muted" style="margin:10px 0 0">Se muestran los últimos 150 de ${E.length}. Buscá por número o generador para encontrar uno anterior.</p>`:''}</div>`}`}
-function csEmit(list){const hechos=[];list.forEach(x=>{const n=csNext++;x.its.forEach(y=>y.i.cs=n);DATA.cs.push({n,cli:x.cli,cdf:x.cdf,odf:x.odf,f:TODAY,its:x.its});new Set(x.its.map(y=>y.m.id)).forEach(id=>logEv(id,'Certificado al generador Nº '+n+' emitido'));hechos.push(n)});
- counts();if(hechos.length===1){location.hash='#csp/'+hechos[0];return}toast(`Se emitieron ${hechos.length} certificados: del ${hechos[0]} al ${hechos[hechos.length-1]}. Están en «Emitidos» para imprimir.`);route()}
+let csHoja=null;
+function csEmit(list){const d=csHoja??csNext;const usado=list.map((_,k)=>d+k).find(n=>DATA.cs.some(c=>c.n===n));if(!(d>0)){toast('Escribí el número de la hoja preimpresa que vas a usar.');return}if(usado){toast('La hoja Nº '+usado+' ya se usó en otro certificado. Revisá el número.');return}
+ const hechos=[];list.forEach((x,k)=>{const n=d+k;csNext=Math.max(csNext,n+1);x.its.forEach(y=>y.i.cs=n);DATA.cs.push({n,cli:x.cli,cdf:x.cdf,odf:x.odf,f:TODAY,its:x.its});new Set(x.its.map(y=>y.m.id)).forEach(id=>logEv(id,'Certificado al generador Nº '+n+' emitido'));hechos.push(n)});
+ csHoja=null;counts();if(hechos.length===1){location.hash='#csp/'+hechos[0];return}toast(`Se emitieron ${hechos.length} certificados, sobre las hojas ${hechos[0]} a ${hechos[hechos.length-1]}. Están en «Emitidos» para imprimir.`);route()}
 function wireCs(){document.querySelectorAll('[data-cst]').forEach(b=>b.onclick=()=>{csQ='';location.hash=b.dataset.cst==='emitidos'?'#cs/emitidos':'#cs'});
  const s=$('#csq');s.oninput=e=>{csQ=e.target.value;const p=s.selectionStart;route();const n=$('#csq');n.focus();n.setSelectionRange(p,p)};
+ const hj=$('#csHoja');if(hj)hj.onchange=e=>{const v=+String(e.target.value).replace(/\D/g,'');csHoja=v>0?v:null;const y=scrollY;route();scrollTo(0,y)};
  document.querySelectorAll('.cse').forEach(b=>b.onclick=()=>csEmit([_csP[+b.dataset.k]]));
  const a=$('#csAll');if(a)a.onclick=()=>{if(a.dataset.ok){csEmit(_csP.slice())}else{a.dataset.ok='1';a.textContent='Confirmar: emitir '+_csP.length+' certificados'}};
  document.querySelectorAll('tr[data-csn]').forEach(r=>{const go=()=>location.hash='#csp/'+r.dataset.csn;r.onclick=go;r.onkeydown=e=>{if(e.key==='Enter')go()}})}
@@ -2316,23 +2319,58 @@ function openHtml(title,html){let ov=$('#docov');if(!ov){ov=document.createEleme
  ov.style.display='flex';const close=()=>{ov.style.display='none'};$('#docX').onclick=close;ov.onclick=e=>{if(e.target===ov)close()};$('#docX').focus()}
 
 /* ---------- Usuarios y avisos por mail */
-let USR=null,usrForm=false;const AVISOS={cli:true,ven:true,sem:true};
+let USR=null,usrForm=false;const AVISOS={cli:true,ven:true,sem:true,fot:true};let fotoVer=false;
 function usrs(){if(!USR){const c=Object.values(DATA.cli);USR=[['Paula Gómez','pgomez','Administrador',0],['Martín Aguirre','maguirre','Operador',0],['Jorge Salinas','jsalinas','Planta',1],['Laura Benítez','lbenitez','Consulta',6]].map(([n,m,r,d])=>({n,m:m+'@'+MAILDOM,r,u:plusDays(-d)})).concat(c.slice(0,3).map((x,i)=>({n:x.n,m:'administracion@'+slugMail(x.n)+'.ejemplo.com.ar',r:'Cliente',u:plusDays(-(2+i*5))})))}return USR}
 const ROLES=[['Administrador','Todo, incluidos los usuarios, los avisos y los parámetros.'],['Operador','Emite manifiestos, arma viajes, registra certificados y emite los certificados al generador.'],['Planta','Carga los ingresos (sección 3) y arma los viajes. No emite ni cambia altas.'],['Consulta','Ve todo y saca reportes, sin cambiar nada.'],['Cliente','Entra al portal: ve solo sus manifiestos y descarga sus certificados.']];
+function cfgTabs(on){return `<div class="tabs"><button data-cfg="usr" class="${on==='usr'?'on':''}">Usuarios, avisos y parámetros</button><button data-cfg="logs" class="${on==='logs'?'on':''}">Logs del sistema</button></div>`}
+/* Foto de la semana: la semana de lunes a hoy comparada con la anterior */
+function fotoSemana(){const l0=lunes(TODAY),l1=plusDays(-7,l0);const ant=plusDays(-1,l0);
+ const A=DATA.man.filter(m=>!m.anul&&m.f>=l0&&m.f<=TODAY),B=DATA.man.filter(m=>!m.anul&&m.f>=l1&&m.f<=ant);
+ const tn=l=>sumUm(l,'KGS')/1000,cl=l=>new Set(l.map(m=>m.cli)).size;
+ const dif=(a,b)=>{if(!b)return '<span class="small muted">sin semana anterior</span>';const d=Math.round((a-b)/b*100);return `<span class="small" style="color:var(--${d>=0?'ok':'bad'})">${d>=0?'▲':'▼'} ${Math.abs(d)}% vs. semana anterior</span>`};
+ const cnt={};A.forEach(m=>cnt[m.cli]=(cnt[m.cli]||0)+1);const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,3);
+ const k=(t,v,d)=>`<div class="it"><div><div class="small muted">${t}</div><b style="font-size:20px">${v}</b><div>${d}</div></div></div>`;
+ return `<div class="card" style="margin-top:12px;background:var(--bg)"><p class="small muted" style="margin:0 0 6px">Así llega el mail (en la demo no se envía). Semana del ${fd(l0)} al ${fd(TODAY)}.</p>
+  <div class="list">${k('Manifiestos',A.length,dif(A.length,B.length))}${k('Toneladas',tn(A).toLocaleString('es-AR',{maximumFractionDigits:1}),dif(tn(A),tn(B)))}${k('Clientes',cl(A),dif(cl(A),cl(B)))}</div>
+  ${top.length?`<p class="small" style="margin:10px 0 0"><b>Clientes con más retiros:</b> ${top.map(([c,n])=>esc((DATA.cli[c]||{}).n||'—')+' ('+n+')').join(' · ')}</p>`:''}
+  <p class="small muted" style="margin:6px 0 0">También trae qué se retiró, cómo quedó el circuito (sin ingreso, en planta, en viaje, certificados por emitir) y los vencimientos.</p></div>`}
+/* Logs del sistema: quién creó, cambió o borró qué y cuándo */
+let logF={u:'',a:'',q:''},logOpen=null,_logs=null;
+function logsAll(){if(_logs)return _logs;const R=[];const d7=plusDays(-7);
+ DATA.man.filter(m=>m.f>=d7).forEach(m=>histOf(m).forEach(e=>{if(e.u.startsWith('Sistema'))return;const alta=e.t==='Manifiesto emitido';R.push({f:e.f,h:e.h,u:e.u,a:alta?'alta':'cambio',que:'Manifiesto '+fnum(m.id),go:'#m/'+m.id,res:alta?'Creado':'Estado',c:alta?[['Número',null,fnum(m.id)],['Cliente',null,(DATA.cli[m.cli]||{}).n||'—'],['Fecha',null,fd(m.f)]]:[['Estado','—',e.t]]})}));
+ const P=DEMO_DATA.personal,ca=DATA.ca[0],ch=DATA.ch[1]||DATA.ch[0],cli=Object.values(DATA.cli);
+ if(ca)R.push({f:plusDays(-1),h:'10:42',u:P[0],a:'cambio',que:'Camión '+ca.p,go:'#flota',res:'VTV vence',c:[['VTV vence',fd(plusDays(-20)),fd(plusDays(345))]]});
+ if(ch)R.push({f:plusDays(-2),h:'09:15',u:P[0],a:'cambio',que:'Chofer '+ch.n,go:'#flota',res:'Carnet vence, Psicofísico vence',c:[['Carnet vence',fd(plusDays(-3)),fd(plusDays(1460))],['Psicofísico vence',fd(plusDays(10)),fd(plusDays(375))]]});
+ if(cli[1])R.push({f:plusDays(-3),h:'16:05',u:P[1],a:'baja',que:'Dirección de retiro de '+cli[1].n,go:'#gen',res:'Borrado',c:[['Dirección de retiro','Ruta 3 km 1.840 (depósito viejo)',null]]});
+ if(cli[2])R.push({f:plusDays(-4),h:'11:30',u:P[0],a:'cambio',que:'Cliente '+cli[2].n,go:'#gen',res:'Hab. de generador vence',c:[['Hab. de generador vence',fd(plusDays(-1)),fd(plusDays(364))]]});
+ R.push({f:plusDays(-5),h:'08:50',u:P[0],a:'alta',que:'Usuario Laura Benítez',go:'#usr',res:'Creado',c:[['Nombre',null,'Laura Benítez'],['Rol',null,'Consulta']]});
+ R.forEach((r,i)=>r.id=i);_logs=R.sort((a,b)=>(b.f+b.h).localeCompare(a.f+a.h));return _logs}
+function vLogs(){const AC={alta:['Alta','ok'],cambio:['Cambio','haz'],baja:['Baja','bad']};const all=logsAll();const us=[...new Set(all.map(r=>r.u))].sort();const q=logF.q.trim().toLowerCase();
+ const L=all.filter(r=>(!logF.u||r.u===logF.u)&&(!logF.a||r.a===logF.a)&&(!q||(r.que+' '+r.res+' '+r.c.map(x=>x.join(' ')).join(' ')).toLowerCase().includes(q)));
+ return `<h1>Usuarios y avisos</h1><p class="sub">Quién creó, cambió o borró cada cosa, y cuándo. Tocá un renglón para ver el antes y el después.</p>${cfgTabs('logs')}
+ <div class="card"><div class="form3"><label>Usuario<select id="lgU"><option value="">Todos</option>${us.map(u=>`<option ${u===logF.u?'selected':''}>${esc(u)}</option>`).join('')}</select></label><label>Acción<select id="lgA"><option value="">Todas</option><option value="alta" ${logF.a==='alta'?'selected':''}>Altas</option><option value="cambio" ${logF.a==='cambio'?'selected':''}>Cambios</option><option value="baja" ${logF.a==='baja'?'selected':''}>Bajas</option></select></label><label>Buscar<input id="lgQ" value="${esc(logF.q)}" placeholder="Número, nombre, patente…"></label></div></div>
+ <div class="card" style="margin-top:16px"><p class="small muted" style="margin-top:0">${L.length?L.length+' movimientos de los últimos 7 días, del más nuevo al más viejo.':'No hay movimientos con estos filtros.'}</p>
+ ${L.length?`<div class="tw"><table><thead><tr><th>Cuándo</th><th>Usuario</th><th>Acción</th><th>Qué</th><th>Detalle</th></tr></thead><tbody>${L.map(r=>`<tr class="lgr" data-lg="${r.id}" tabindex="0" style="cursor:pointer" aria-expanded="${logOpen===r.id}"><td class="small" style="white-space:nowrap">${fd(r.f)} ${r.h}</td><td style="white-space:nowrap">${esc(r.u)}</td><td><span class="pill ${AC[r.a][1]}">${AC[r.a][0]}</span></td><td><a href="${r.go}">${esc(r.que)}</a></td><td class="small">${esc(r.res)}</td></tr>${logOpen===r.id?`<tr><td colspan="5" style="background:var(--acc-soft)"><table class="small" style="width:100%"><thead><tr><th style="width:28%">Campo</th>${r.a!=='alta'?'<th>Antes</th>':''}${r.a!=='baja'?'<th>Después</th>':''}</tr></thead><tbody>${r.c.map(([k,a,d])=>`<tr><td>${esc(k)}</td>${r.a!=='alta'?`<td>${esc(a==null?'—':a)}</td>`:''}${r.a!=='baja'?`<td><b>${esc(d==null?'—':d)}</b></td>`:''}</tr>`).join('')}</tbody></table></td></tr>`:''}`).join('')}</tbody></table></div>`:''}</div>`}
+function wireLogs(){$('#lgU').onchange=e=>{logF.u=e.target.value;route()};$('#lgA').onchange=e=>{logF.a=e.target.value;route()};
+ const q=$('#lgQ');q.oninput=e=>{logF.q=e.target.value;const p=q.selectionStart;route();const n=$('#lgQ');n.focus();n.setSelectionRange(p,p)};
+ document.querySelectorAll('tr.lgr').forEach(r=>{const t=()=>{const id=+r.dataset.lg;logOpen=logOpen===id?null:id;const y=scrollY;route();scrollTo(0,y)};r.onclick=e=>{if(e.target.closest('a'))return;t()};r.onkeydown=e=>{if(e.key==='Enter')t()}})}
 function vUsr(){const U=usrs();
- return `<h1>Usuarios y avisos</h1><p class="sub">Quién entra al sistema, con qué permisos, y qué avisos manda solo por mail.</p>
+ return `<h1>Usuarios y avisos</h1><p class="sub">Quién entra al sistema, con qué permisos, y qué avisos manda solo por mail.</p>${cfgTabs('usr')}
  <div class="bar"><button class="pri" id="uInv">Invitar usuario</button><span class="muted small">La persona recibe un mail para crear su contraseña.</span></div>
  ${usrForm?`<div class="card" style="margin-bottom:16px"><div class="form3"><label>Nombre<input id="uN" placeholder="Nombre y apellido"></label><label>Mail<input id="uM" type="email" placeholder="nombre@empresa.com"></label><label>Rol<select id="uR">${ROLES.map(r=>`<option>${r[0]}</option>`).join('')}</select></label></div><div class="bar" style="margin:14px 0 0"><button class="pri" id="uGo">Enviar invitación</button><button id="uX">Cancelar</button><span class="err" id="uE"></span></div></div>`:''}
  <div class="card"><div class="tw"><table><thead><tr><th>Nombre</th><th>Mail</th><th>Rol</th><th>Último ingreso</th></tr></thead><tbody>${U.map(u=>`<tr><td><b>${esc(u.n)}</b></td><td>${esc(u.m)}</td><td><span class="pill ${u.r==='Cliente'?'acc':u.r==='Administrador'?'ok':''}">${esc(u.r)}</span></td><td>${u.u?fd(u.u):'<span class="pill haz">Invitación enviada</span>'}</td></tr>`).join('')}</tbody></table></div></div>
  <div class="grid c21" style="margin-top:16px"><div class="card"><h2>Avisos por mail</h2><p class="small muted" style="margin:-6px 0 6px">Los manda el sistema solo, todos los días.</p><div class="tgs" style="flex-direction:column;align-items:flex-start">
   <label class="tg"><input type="checkbox" data-av="cli" ${AVISOS.cli?'checked':''}><span>Certificados a los clientes, apenas se registra el del operador</span></label>
   <label class="tg"><input type="checkbox" data-av="ven" ${AVISOS.ven?'checked':''}><span>Vencimientos de flota y habilitaciones, 45 días antes</span></label>
-  <label class="tg"><input type="checkbox" data-av="sem" ${AVISOS.sem?'checked':''}><span>Reporte semanal de cantidad por producto, los lunes</span></label></div></div>
+  <label class="tg"><input type="checkbox" data-av="sem" ${AVISOS.sem?'checked':''}><span>Reporte semanal de cantidad por producto, los lunes</span></label>
+  <label class="tg"><input type="checkbox" data-av="fot" ${AVISOS.fot?'checked':''}><span>Foto de la semana (tipo tablero), los viernes a las 17</span></label></div>
+  <div class="bar" style="margin:12px 0 0"><button id="fotoB">${fotoVer?'Ocultar la foto de la semana':'Mandarme la foto de la semana'}</button></div>${fotoVer?fotoSemana():''}</div>
  <div class="card"><h2>Roles</h2><div class="list">${ROLES.map(r=>`<div class="it"><div><b>${r[0]}</b><div class="small muted">${r[1]}</div></div></div>`).join('')}</div></div></div>`}
 function wireUsr(){$('#uInv').onclick=()=>{usrForm=true;route();$('#uN').focus()};
  const x=$('#uX');if(x)x.onclick=()=>{usrForm=false;route()};
  const g=$('#uGo');if(g)g.onclick=()=>{const n=$('#uN').value.trim(),m=$('#uM').value.trim();if(!n||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)){$('#uE').textContent=' Completá el nombre y un mail válido.';return}usrs().unshift({n,m,r:$('#uR').value,u:null});usrForm=false;toast('Invitación lista. En la demo no se envía el mail.');route()};
- document.querySelectorAll('[data-av]').forEach(c=>c.onchange=()=>{AVISOS[c.dataset.av]=c.checked;toast(c.checked?'Aviso activado':'Aviso desactivado')})}
+ document.querySelectorAll('[data-av]').forEach(c=>c.onchange=()=>{AVISOS[c.dataset.av]=c.checked;toast(c.checked?'Aviso activado':'Aviso desactivado')});
+ $('#fotoB').onclick=()=>{fotoVer=!fotoVer;const y=scrollY;route();scrollTo(0,y);if(fotoVer)toast('En la demo no se envía el mail: abajo ves cómo llega.')}}
 
 /* ---------- Reportes */
 let repD=plusDays(-92).slice(0,8)+'01',repH=TODAY,repAg='sem',repOp=EMP.key,_rep=null;
@@ -2378,7 +2416,7 @@ function wireRep(){const keep=()=>{const y=scrollY;route();scrollTo(0,y)};
 /* ---------- Volqui, el ayudante: un camioncito volcador que explica cada pantalla.
    Nunca guarda, borra ni manda nada por su cuenta: solo navega, resalta y explica. */
 const VQ_N='#FF7A1A',VQ_NO='#D2560A',VQ_A='#2F4F9E',VQ_AO='#213A78',VQ_T='#1E2533';
-function vqArea(){const v=(location.hash.slice(1)||'tablero').split('/')[0];return portalMode||v==='portal'?'cliente':['nuevo','manifiestos','m','p','et','agenda'].includes(v)?'manifiestos':['ing','alma','nacion','mtn','cs','csp'].includes(v)?'planta':v==='rep'?'reportes':['gen','g','ent','flota'].includes(v)?'altas':v==='usr'?'configuracion':'tablero'}
+function vqArea(){const v=(location.hash.slice(1)||'tablero').split('/')[0];return portalMode||v==='portal'?'cliente':['nuevo','manifiestos','m','p','et','agenda'].includes(v)?'manifiestos':['ing','alma','nacion','mtn','cs','csp'].includes(v)?'planta':v==='rep'?'reportes':['gen','g','ent','flota'].includes(v)?'altas':['usr','logs'].includes(v)?'configuracion':'tablero'}
 function volqui(o={}){const tr=o.traje||vqArea(),sz=o.size||88;
  const obj=tr==='manifiestos'?'<g transform="translate(-6 50)"><rect x="-9" y="-2" width="16" height="21" rx="2" fill="#C98B4B"/><rect x="-7" y="1" width="12" height="16" rx="1" fill="#fff"/><rect x="-4" y="-4" width="6" height="4" rx="1" fill="#8A8F98"/><path d="M-5 6 h8 M-5 10 h8 M-5 14 h5" stroke="#9AA3AD" stroke-width="1.2"/></g>'
   :tr==='reportes'?'<g transform="translate(-6 50)"><rect x="-8" y="-1" width="15" height="20" rx="2.5" fill="#3B4552"/><rect x="-6" y="1.5" width="11" height="5" rx="1" fill="#BFF0C9"/>'+[0,1,2].map(f=>[0,1,2].map(c=>`<rect x="${-6+c*4}" y="${8.5+f*3.3}" width="3" height="2.4" rx=".6" fill="#E9ECEF"/>`).join('')).join('')+'</g>'
@@ -2646,10 +2684,10 @@ function wireIng(){
 let helpShown=false;
 function route(){
  const h=location.hash.slice(1)||'tablero';const [v,id]=h.split('/');
- const act=(v==='anx'?'nacion/all':v==='csp'?'cs':v==='nacion'&&id==='all'?'nacion/all':v==='et'?'manifiestos':v==='p'&&String(id).startsWith('n:')?'nacion':v==='rep'?'rep/'+(id||'prod'):v==='mtn'?'nacion':v==='g'?'gen':v==='m'||v==='p'?(portalMode?'portal':'manifiestos'):v);markNav(act);
+ const act=(v==='logs'?'usr':v==='anx'?'nacion/all':v==='csp'?'cs':v==='nacion'&&id==='all'?'nacion/all':v==='et'?'manifiestos':v==='p'&&String(id).startsWith('n:')?'nacion':v==='rep'?'rep/'+(id||'prod'):v==='mtn'?'nacion':v==='g'?'gen':v==='m'||v==='p'?(portalMode?'portal':'manifiestos'):v);markNav(act);
  if(v!=='m')portalMode=v==='portal';
  const main=$('#main');
- main.innerHTML=(v==='anx'?vAnexo(id):v==='venc'?vVenc():v==='ing'?vIng():v==='cs'?vCs(id):v==='csp'?vCsp(id):v==='agenda'?vAgenda():v==='gen'?vGen():v==='g'?vG(id):v==='ent'?vEnt():v==='flota'?vFlota():v==='usr'?vUsr():v==='rep'?vRep(id||'prod'):v==='nacion'?(natF=id==='all'?'all':'pend',vNacion()):NODEMO[v]?vNoDemo(v):v==='et'?vEtiq(id):v==='alma'?vAlma():v==='nacion'?vNacion():v==='mtn'?vMtn(id):v==='p'?vPrint(id):v==='m'?vDetalle(id,portalMode):v==='manifiestos'?vManifiestos():v==='nuevo'?vNuevo():v==='portal'?vPortal():vTablero())+'<p class="proto">Demo con datos ficticios: generadores, transportistas, operadores, choferes, patentes, CUIT y documentos son inventados. Los cambios se ven al instante pero se pierden al recargar.</p>';
+ main.innerHTML=(v==='anx'?vAnexo(id):v==='venc'?vVenc():v==='ing'?vIng():v==='cs'?vCs(id):v==='csp'?vCsp(id):v==='agenda'?vAgenda():v==='gen'?vGen():v==='g'?vG(id):v==='ent'?vEnt():v==='flota'?vFlota():v==='usr'?vUsr():v==='logs'?vLogs():v==='rep'?vRep(id||'prod'):v==='nacion'?(natF=id==='all'?'all':'pend',vNacion()):NODEMO[v]?vNoDemo(v):v==='et'?vEtiq(id):v==='alma'?vAlma():v==='nacion'?vNacion():v==='mtn'?vMtn(id):v==='p'?vPrint(id):v==='m'?vDetalle(id,portalMode):v==='manifiestos'?vManifiestos():v==='nuevo'?vNuevo():v==='portal'?vPortal():vTablero())+'<p class="proto">Demo con datos ficticios: generadores, transportistas, operadores, choferes, patentes, CUIT y documentos son inventados. Los cambios se ven al instante pero se pierden al recargar.</p>';
  main.querySelectorAll('tr.row').forEach(r=>{const go=()=>location.hash='#m/'+r.dataset.id;r.onclick=go;r.onkeydown=e=>{if(e.key==='Enter')go()}});
  if(v==='manifiestos'){const fq=$('#fq');fq.oninput=e=>{filt.q=e.target.value;const p=fq.selectionStart;route();const n=$('#fq');n.focus();n.setSelectionRange(p,p)};$('#fst').onchange=e=>{filt.st=e.target.value;route()};$('#fd').onchange=e=>{filt.d=e.target.value;route()};$('#fh').onchange=e=>{filt.h=e.target.value;route()}}
  document.querySelectorAll('[data-dk]').forEach(b=>b.onclick=()=>openDoc(b.dataset.dt,b.dataset.dk));
@@ -2659,6 +2697,7 @@ function route(){
  if(v==='p')wirePrint();
  if(v==='alma')wireAlma();if(v==='nacion')wireNacion();if(v==='mtn')wireMtn(id);
  wireNew(v,id);wireNew2(v,id);counts();
+ if(v==='logs')wireLogs();document.querySelectorAll('[data-cfg]').forEach(b=>b.onclick=()=>location.hash='#'+b.dataset.cfg);
  if(v==='portal'){$('#pc').onchange=e=>{portalCli=+e.target.value;portalSt=null;route()};document.querySelectorAll('[data-pst]').forEach(b=>b.onclick=()=>{const k=+b.dataset.pst;portalSt=portalSt===k?null:k;const y=scrollY;route();scrollTo(0,y)});const a=$('#pAll');if(a)a.onclick=()=>{portalSt=null;const y=scrollY;route();scrollTo(0,y)}}
  window.scrollTo(0,0)}
 // Menú: secciones no incluidas en la demo, atenuadas

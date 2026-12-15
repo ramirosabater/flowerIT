@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<!-- base: b0f717c · 2026-12-09 -->
+<!-- base: 9fca186 · 2026-12-09 -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Bar y parrilla · Demo · FloWer</title>
@@ -114,6 +114,19 @@ label.campo{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weigh
 .qr-top h2{font-size:26px;text-transform:uppercase}
 .qr-body{padding:14px 16px 90px}
 .qr-item{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--sunk)}
+/* Navidad (1/12 al 6/1): nieve, gorro, luces de colores y cartel en la carta del QR */
+.qr-wrap.navidad{position:relative}
+.nav-nieve{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+.nav-nieve span{position:absolute;top:-12px;border-radius:50%;background:#fffaf0;opacity:.55;box-shadow:0 0 6px rgba(255,255,255,.6)}
+@media (prefers-reduced-motion:no-preference){.nav-nieve span{animation:nieve linear infinite}}
+@media (prefers-reduced-motion:reduce){.nav-nieve{display:none}}
+@keyframes nieve{0%{transform:translate3d(0,-12px,0)}100%{transform:translate3d(var(--deriva,0),900px,0)}}
+.nav-luces{display:flex;justify-content:space-around;padding:6px 10px 0;background:var(--hdr)}
+.nav-luces i{width:10px;height:13px;border-radius:50%;display:block;box-shadow:0 0 10px currentColor;background:currentColor}
+.nav-gorro{width:30px;height:26px;margin:-14px -6px 0 0;transform:rotate(-24deg);vertical-align:top}
+.nav-cartel{margin:4px auto 10px;width:fit-content;max-width:100%;padding:6px 18px;font-weight:800;font-size:18px;color:#fffaf0;text-align:center;background:linear-gradient(90deg,#8f1418,#d7262b 50%,#8f1418);border:2px solid #ffd23f;border-radius:999px;transform:rotate(-1.5deg);box-shadow:0 3px 0 #1d5b2a}
+.qr-wrap.navidad .carta-cats .btn.pri{background:#1f8a3a;border-color:#1f8a3a}
+.qr-wrap.navidad .promo-b{background:#ffe9a8;box-shadow:3px 3px 0 #1f8a3a}
 .qr-cart{position:sticky;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding:12px 16px;display:flex;gap:8px;flex-wrap:wrap}.qr-cart>.btn{flex:1}.qr-cart #qSend{flex-basis:100%}
 .ov{position:fixed;inset:0;background:rgba(10,16,26,.55);display:none;align-items:center;justify-content:center;z-index:200;padding:16px}
 .ov.show{display:flex}
@@ -609,13 +622,18 @@ function vRegistro(){const us=[...new Set(LOG.map(l=>l.u))],ar=[...new Set(LOG.m
 
 /* ---------- QR (cliente) ---------- */
 let qrCart=[];let qrCat='Plato del día';let qrNombreTit='Mesa 4';
+// Diseño de temporada de la carta del QR. Navidad: del 1/12 al 6/1. Para probar: ?tema=navidad o ?tema=normal
+const NAVIDAD=(()=>{try{const t=new URLSearchParams(location.search).get('tema');if(t==='navidad')return true;if(t==='normal')return false}catch(e){}const m=NOW.getMonth(),d=NOW.getDate();return m===11||(m===0&&d<=6)})();
+const NAV_NIEVE=NAVIDAD?'<div class="nav-nieve" aria-hidden="true">'+Array.from({length:22},(_,i)=>`<span style="left:${(i*37)%100}%;width:${3+(i*7)%5}px;height:${3+(i*7)%5}px;animation-duration:${9+(i*13)%9}s;animation-delay:-${(i*17)%18}s;--deriva:${((i%3)-1)*18}px"></span>`).join('')+'</div>':'';
+const NAV_LUCES='<div class="nav-luces" aria-hidden="true">'+['#ff3b3b','#3ddc5a','#ffd23f','#4aa8ff','#ff3b3b','#3ddc5a','#ffd23f','#4aa8ff'].map(c=>`<i style="color:${c}"></i>`).join('')+'</div>';
+const NAV_GORRO='<svg class="nav-gorro" viewBox="0 0 64 56" aria-hidden="true"><path d="M8 44 C14 20 30 6 50 10 C44 16 46 26 52 34 L56 44 Z" fill="#d7262b" stroke="#2a0d08" stroke-width="2" stroke-linejoin="round"/><circle cx="58" cy="32" r="5.5" fill="#fffaf0" stroke="#2a0d08" stroke-width="2"/><rect x="3" y="40" width="58" height="12" rx="6" fill="#fffaf0" stroke="#2a0d08" stroke-width="2"/></svg>';
 function vQR(){const tot=qrCart.reduce((s,c)=>s+c.c*prod(c.p).precio,0);const mios=PED.filter(p=>p.mesa==='m4');const pa=PROMOS.filter(promoAct);
- return `<div class="qr-wrap"><div class="qr-top"><svg width="48" height="48" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#1F3A5F" stroke="#C9A35A" stroke-width="5"/><path d="M28 74 L44 26 L56 26 L40 74Z M52 74 L68 26 L80 26 L64 74Z" fill="#C9A35A"/></svg><div><h2>La Recta</h2><small>Mesa 4 · Bar y parrilla</small></div></div>
- <div class="qr-body">${pa.length?`<div class="promo-b">🏁 Ahora: ${pa.map(p=>esc(p.n)).join(' · ')}</div>`:''}${QR_PAUSA?'<div class="alert crit">Por ahora no se toman pedidos desde el QR. Llamá a la moza y te atiende en la mesa.</div>':''}<div class="carta-cats" style="margin-top:4px">${CATS.map(c=>`<button class="btn sm ${c===qrCat?'pri':''}" data-qcat="${c}">${c}</button>`).join('')}</div>
+ return `<div class="qr-wrap${NAVIDAD?' navidad':''}">${NAVIDAD?NAV_NIEVE+NAV_LUCES:''}<div class="qr-top"><svg width="48" height="48" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#1F3A5F" stroke="#C9A35A" stroke-width="5"/><path d="M28 74 L44 26 L56 26 L40 74Z M52 74 L68 26 L80 26 L64 74Z" fill="#C9A35A"/></svg><div><h2>${NAVIDAD?NAV_GORRO:''}La Recta</h2><small>Mesa 4 · Bar y parrilla</small></div></div>
+ <div class="qr-body">${NAVIDAD?'<div class="nav-cartel"><span aria-hidden="true">🎄</span> ¡Felices fiestas! <span aria-hidden="true">🥂</span></div>':''}${pa.length?`<div class="promo-b">🏁 Ahora: ${pa.map(p=>esc(p.n)).join(' · ')}</div>`:''}${QR_PAUSA?'<div class="alert crit">Por ahora no se toman pedidos desde el QR. Llamá a la moza y te atiende en la mesa.</div>':''}<div class="carta-cats" style="margin-top:4px">${CATS.map(c=>`<button class="btn sm ${c===qrCat?'pri':''}" data-qcat="${c}">${c}</button>`).join('')}</div>
  ${CARTA.filter(p=>p.cat===qrCat&&disp(p)).map(p=>{const n=qrCart.filter(c=>c.p===p.id).reduce((s,c)=>s+c.c,0);const pr=promoDe(p.id);return `<div class="qr-item"><div class="grow"><b>${esc(p.n)}</b> ${pr?`<span class="pill promo">${pr.tipo==='desc'?'-'+pr.pct+'%':pr.tipo}</span>`:''}${p.desc?`<div class="small muted">${esc(p.desc)}</div>`:''}<div><b>${plata(p.precio)}</b></div></div>${n?`<button class="btn sm" data-qm="${p.id}">−</button><b>${n}</b>`:''}<button class="btn sm pri" data-qa="${p.id}" ${QR_PAUSA?'disabled':''}>+</button></div>`}).join('')}
  ${mios.length?`<h3 style="margin:16px 0 6px">En pista</h3>${mios.map(p=>`<div class="small">${p.items.map(i=>i.c+'× '+esc(prod(i.p).n)).join(', ')} — <span class="pill ${p.conf?'ok':'warn'}">${p.conf?'Confirmado, en preparación':'Esperando que el mozo confirme'}</span></div>`).join('')}`:''}</div>
  <div class="qr-cart"><button class="btn" id="qCall">🔔 Llamar</button><button class="btn" id="qCuenta">🧾 Pedir la cuenta</button><button class="btn pri grow" id="qSend" ${qrCart.length?'':'disabled'}>Ver mi pedido${qrCart.length?' · '+plata(tot):''}</button></div></div>
- <p class="small muted" style="text-align:center;margin-top:12px">Así se ve la carta al escanear el QR de la mesa. El pedido llega al mozo para confirmar: probá mandarlo y pasá a la vista del Mozo.</p>`}
+ <p class="small muted" style="text-align:center;margin-top:12px">Así se ve la carta al escanear el QR de la mesa. El pedido llega al mozo para confirmar: probá mandarlo y pasá a la vista del Mozo.${NAVIDAD?' Del 1 de diciembre al 6 de enero la carta se viste de fiesta sola.':''}</p>`}
 
 const VIEWS={mesas:vMesas,reservas:vReservas,cocina:()=>vComandas('cocina'),barra:()=>vComandas('barra'),caja:vCaja,'stock/articulos':vArticulos,'stock/recetas':vRecetas,'stock/compras':vCompras,'stock/control':vControl,'stock/mermas':vMermas,'tableros/resumen':vTResumen,'tableros/ventas':vTVentas,'tableros/costos':vTCostos,'tableros/finanzas':vTFinanzas,carta:vCarta,'carta/platos':vPlatos,'carta/promos':vPromos,registro:vRegistro,qr:vQR};
 
