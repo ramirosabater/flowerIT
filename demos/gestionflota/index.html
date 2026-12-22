@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es" data-theme="light">
 <head>
-<!-- base: 354d42d · 2026-12-11 -->
+<!-- base: 110e4cd · 2026-12-21 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#223C7E">
@@ -794,6 +794,24 @@ tr.art-low td{background:color-mix(in srgb, var(--danger) 6%, var(--surface));}
 .compras-section-head > div{flex-wrap:wrap;}
 .pe-ex{border-color:var(--chart-route)!important; color:var(--chart-route);}
 
+.ct-carga{background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:12px 14px; margin:0 0 14px;}
+.ct-fila{display:flex; gap:10px; align-items:flex-start; margin:0 0 10px; flex-wrap:wrap;} .ct-et{font-size:12px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; min-width:70px; padding-top:7px;}
+.ct-chips{display:flex; gap:6px; flex-wrap:wrap; flex:1; min-width:0;}
+.ct-chip{font:inherit; font-size:13px; font-weight:600; border:1px solid var(--border); background:var(--surface); color:var(--ink); border-radius:999px; padding:6px 12px; cursor:pointer;}
+.ct-chip[aria-pressed="true"]{background:var(--accent); border-color:var(--accent); color:#fff;}
+.ct-grid{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px 12px;} .ct-grid .field input, .ct-grid .field select, .ct-grid .field textarea{width:100%;} .ct-span2{grid-column:span 2;} .ct-span3{grid-column:1 / -1;}
+.ct-prod{border:1px dashed #7c3aed; border-radius:12px; padding:8px 10px; margin:8px 0;} .ct-prod-tit{font-weight:700; font-size:13px; color:#7c3aed; margin-bottom:6px;}
+.ct-pie{display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:10px;} .ct-pie .ct-check{display:flex; gap:6px; align-items:center; font-size:13.5px; font-weight:600; margin-right:auto;}
+.ct-aviso{font-size:13px; padding:10px 12px; border-radius:12px; margin:0 0 12px; background:color-mix(in srgb, var(--accent) 8%, var(--surface)); border:1px solid color-mix(in srgb, var(--accent) 35%, var(--border));}
+.ct-mail{font-family:"IBM Plex Mono",monospace; font-size:12px; background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:8px 10px; margin-top:6px; white-space:pre-wrap; overflow-wrap:anywhere;}
+.ct-fbar{display:flex; gap:8px; flex-wrap:wrap; margin:0 0 10px;} .ct-fbar select, .ct-fbar input{max-width:200px;}
+.ct-est{display:inline-block; font-size:12px; font-weight:700; border-radius:999px; padding:2px 9px; white-space:nowrap; background:var(--surface-2); color:var(--ink-2);}
+.ct-est.pend{background:color-mix(in srgb, var(--chart-driver) 18%, var(--surface)); color:var(--chart-driver);} .ct-est.curso{background:color-mix(in srgb, var(--accent) 16%, var(--surface)); color:var(--accent);} .ct-est.ok{background:color-mix(in srgb, var(--chart-route) 16%, var(--surface)); color:var(--chart-route);} .ct-est.anul{text-decoration:line-through; color:var(--muted);}
+.ct-sub{display:block; font-size:11.5px; color:var(--muted);} .ct-sub.amar{color:#a16207; font-weight:700;} .ct-sub.rojo{color:var(--danger); font-weight:700;}
+tr.ct-amar td{background:#fef9c3;} tr.ct-rojo td{background:color-mix(in srgb, var(--danger) 8%, var(--surface));} tr.ct-anul td{opacity:.55;}
+.fm-hint{font-weight:400; font-size:11.5px; color:var(--muted); text-transform:none; letter-spacing:0;}
+.ct-sig{font-size:12px; color:var(--muted); margin-top:6px; line-height:1.6;}
+@media (max-width:640px){ .ct-grid{grid-template-columns:1fr 1fr;} .ct-span2{grid-column:1 / -1;} .ct-et{min-width:0; width:100%; padding:0;} .ct-fbar select, .ct-fbar input{max-width:none; flex:1 1 140px;} }
 </style>
 <!-- Google Analytics -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-EN79W6GGYW"></script>
@@ -3417,6 +3435,170 @@ $('liva-mes').addEventListener('change', ev => { livaMes = ev.target.value || TO
 $('liva-cbte').addEventListener('click', () => livaBajar('cbte'));
 $('liva-alic').addEventListener('click', () => livaBajar('alic'));
 GUIAS.administracion.push(['Libro IVA Digital','Compras → Libro IVA: elegí el mes y bajá los dos archivos para importar en ARCA.',()=>{ state.comprasTab='liva'; switchView('compras'); }]);
+
+// ---------------- Comercial › Atención al cliente: registro de contactos con seguimiento ----------------
+const CT_CANALES = [['llamada','Llamada','📞'],['whatsapp','WhatsApp','💬'],['redes','Redes','📱'],['email','Email','✉️'],['mostrador','Mostrador','🏢']];
+const CT_PROD_REC = { 'Producto: mal gusto':'Mal gusto', 'Producto: elemento extraño':'Elemento extraño', 'Producto: sin gas / poco gas':'Sin gas / poco gas', 'Producto: envase con pérdida':'Envase con pérdida', 'Producto: tapa floja o dañada':'Tapa floja o dañada' };
+const CT_TIPOS = [
+  { id:'pedido', l:'Pedido', i:'🛒', pend:false, motivos:['Pedido de reparto','Pedido extra / urgente','Cambio de día o cantidad','Suspensión temporal','Compra de dispenser','Repuestos / canillas'] },
+  { id:'reclamo', l:'Reclamo', i:'⚠️', pend:true, motivos:['No pasó el repartidor','Demora en la entrega','Faltante o error en la entrega','Bidón pinchado','Facturación / cobro','Atención del personal'].concat(Object.keys(CT_PROD_REC)) },
+  { id:'servicio', l:'Servicio técnico', i:'🔧', pend:true, motivos:['No enfría','No calienta','Pierde agua','Saneo / limpieza','Instalación','Retiro del equipo','Canilla rota'] },
+  { id:'consulta', l:'Consulta', i:'❓', pend:false, motivos:['Precios','Productos','Días y horarios de reparto','Facturación / saldo','Dispenser (comodato o compra)'] },
+  { id:'alta', l:'Alta', i:'➕', pend:false, motivos:['Recomendación','Redes sociales','Vio el camión','Volvió a ser cliente','Mudanza (nueva dirección)'] },
+  { id:'baja', l:'Baja', i:'➖', pend:false, motivos:['Precio','Se muda','Se pasa a otra empresa','Ya no consume','Mala atención','Calidad del producto','Problemas con el reparto'] }
+];
+const CT_SECT = [['Reparto','reparto@gestionaustral.ejemplo.com.ar'],['Servicio técnico','servicio.tecnico@gestionaustral.ejemplo.com.ar'],['Calidad','calidad@gestionaustral.ejemplo.com.ar'],['Administración','administracion@gestionaustral.ejemplo.com.ar'],['Cobranzas','cobranzas@gestionaustral.ejemplo.com.ar'],['Ventas','ventas@gestionaustral.ejemplo.com.ar'],['Gerencia','gerencia@gestionaustral.ejemplo.com.ar']];
+const CT_DERIV = { 'No pasó el repartidor':'Reparto', 'Demora en la entrega':'Reparto', 'Faltante o error en la entrega':'Reparto', 'Bidón pinchado':'Reparto', 'Facturación / cobro':'Cobranzas' };
+const ctDerivDef = (tipo, motivo) => CT_PROD_REC[motivo] ? 'Calidad' : tipo==='servicio' ? 'Servicio técnico' : tipo==='reclamo' ? (CT_DERIV[motivo]||'') : '';
+const CT_UNID = ['Familia','Empresas','Comercios','Distribuidor','Sucursal'];
+const CT_USR = ['Carla (Atención)','Diego (Atención)','Mostrador Centro'];
+const ctTipo = id => CT_TIPOS.find(t => t.id===id) || { id, l:id, i:'•', motivos:[] };
+const ctCanal = id => CT_CANALES.find(c => c[0]===id) || [id, id, '•'];
+const ctHace = c => Math.max(0, daysBetween(c.fecha.slice(0,10), TODAY));
+state.contactos = [];
+(function(){ const R = rng(20261218), pk = a => a[Math.floor(R()*a.length)]; const CLIS = CLIS_REC.concat(CLIENTES_TOP);
+  const PESO = [['pedido',38],['reclamo',18],['servicio',12],['consulta',18],['alta',8],['baja',6]]; const tot = PESO.reduce((s,x) => s+x[1], 0);
+  const DET = { pedido:'Pide 2 bidones extra para el viernes', reclamo:'El cliente avisa y pide que lo llamen', servicio:'Dispenser en comodato, pide visita del técnico', consulta:'Se le pasó la información por WhatsApp', alta:'Quiere empezar con reparto semanal', baja:'Pide retirar el dispenser y los envases' };
+  for(let d=-125; d<=0; d++){ const f = offsetDate(d); const wd = parseDate(f).getDay(); if(wd===0) continue; const n = wd===6 ? 1+Math.floor(R()*2) : 2+Math.floor(R()*4);
+    for(let k=0;k<n;k++){ let x = R()*tot, tipo = 'pedido'; for(const [t,w] of PESO){ if((x -= w) < 0){ tipo = t; break; } }
+      const T = ctTipo(tipo); const motivo = pk(T.motivos); const h = 8+Math.floor(Math.pow(R(),1.2)*10); const fecha = f+'T'+String(h).padStart(2,'0')+':'+String(Math.floor(R()*60)).padStart(2,'0');
+      const canal = tipo==='pedido' ? pk(['llamada','whatsapp','whatsapp','redes','email']) : pk(['llamada','llamada','whatsapp','whatsapp','email','redes','mostrador']);
+      const dias = -d; let estado = 'resuelto', resol = 'Resuelto', resuelto = offsetDate(Math.min(0, d+1+Math.floor(R()*4)));
+      if(T.pend){ if(dias<=1 || (dias<=12 && R()<0.45)) { estado = R()<0.5 ? 'pendiente' : 'en_curso'; resol = ''; resuelto = null; } else resol = pk(['Se reprogramó la entrega','El técnico hizo la visita','Se le hizo la nota de crédito','Se cambió el producto','Se habló con el repartidor']); }
+      else { resuelto = f; resol = ''; }
+      state.contactos.push({ id:'ct'+state.contactos.length, fecha, canal, tipo, motivo, cliente:pk(CLIS), tel:'(0297) 555-'+String(1000+Math.floor(R()*8999)), unidad:pk(CT_UNID), detalle:DET[tipo], deriv: T.pend ? ctDerivDef(tipo, motivo) : '', estado, resol, resuelto, cargo:pk(CT_USR), anulado:null, rc: CT_PROD_REC[motivo] ? 'RC' : null });
+    } }
+  state.contactos.sort((a,b) => a.fecha.localeCompare(b.fecha)); state.contactos.forEach((c,i) => c.num = 1001+i); state.contactos.reverse();
+  const an = state.contactos[7]; if(an){ an.anulado = 'Cargado dos veces'; }
+})();
+const ctVivo = c => !c.anulado;
+const ctAbierto = c => ctVivo(c) && c.estado!=='resuelto';
+let ctModo = 'registro', ctCan = 'llamada', ctTip = '', ctEdit = null;
+const CT_SEL = 'style="max-width:180px"';
+mkView('contactos', '<div class="toolbar"><div style="font-size:12.5px; color:var(--ink-2);">Comercial › Atención al cliente · cada llamada, WhatsApp, mensaje o visita: pedidos, reclamos, servicio técnico, consultas, altas y bajas</div></div>'+
+  '<div class="ct-aviso" id="ct-aviso" hidden></div>'+
+  '<section class="ct-carga edit-action" id="ct-carga"><div class="ct-fila"><span class="ct-et">Canal</span><div class="ct-chips" id="ct-canales"></div></div><div class="ct-fila"><span class="ct-et">¿Qué es?</span><div class="ct-chips" id="ct-tipos"></div></div>'+
+  '<div id="ct-campos" hidden><div class="ct-grid"><div class="field"><label for="ct-motivo">Motivo</label><select id="ct-motivo"></select></div><div class="field ct-span2"><label for="ct-cliente">Cliente <span class="fm-hint">nombre o código</span></label><input type="text" id="ct-cliente" maxlength="120" list="ct-clientes-dl" autocomplete="off"><datalist id="ct-clientes-dl"></datalist></div>'+
+  '<div class="field"><label for="ct-tel">Teléfono</label><input type="text" inputmode="tel" id="ct-tel" maxlength="40" autocomplete="off"></div><div class="field"><label for="ct-unidad">Unidad</label><select id="ct-unidad"><option value="">—</option>'+CT_UNID.map(u => '<option>'+u+'</option>').join('')+'</select></div><div class="field"><label for="ct-derivar">Derivado a <span class="fm-hint">le llega un mail</span></label><select id="ct-derivar"><option value="">— Nadie —</option>'+CT_SECT.map(s => '<option>'+s[0]+'</option>').join('')+'</select></div></div>'+
+  '<div class="ct-prod" id="ct-prod-box" hidden><div class="ct-prod-tit">🔬 Reclamo de producto: pasa solo a Calidad (Reclamos de PT)</div><div class="ct-grid"><div class="field"><label for="ct-prod">Producto</label><select id="ct-prod">'+PRODS.map(p => '<option>'+p+'</option>').join('')+'</select></div><div class="field"><label for="ct-lote">Lote <span class="fm-hint">si lo sabe</span></label><input type="text" id="ct-lote" maxlength="30"></div><div class="field"><label for="ct-cant">Cantidad</label><input type="number" id="ct-cant" min="1" value="1"></div></div></div>'+
+  '<div class="ct-grid" style="margin-top:8px"><div class="field ct-span3"><label for="ct-detalle">Detalle</label><textarea id="ct-detalle" rows="2" maxlength="2000" placeholder="Qué pidió o qué pasó, con lo necesario para seguirlo"></textarea></div><div class="field ct-span3"><label>Fotos o archivos <span class="fm-hint">se guardan en una carpeta compartida; si pasa a Calidad, van con el reclamo</span></label><div><button type="button" class="btn" id="ct-adj">📷 Agregar fotos o archivos</button></div></div></div>'+
+  '<div class="ct-pie"><label class="ct-check"><input type="checkbox" id="ct-pend"> Queda pendiente <span class="fm-hint">(para seguimiento)</span></label><button type="button" class="btn" id="ct-limpiar">Limpiar</button><button type="button" class="btn primary" id="ct-guardar">Guardar contacto</button></div></div></section>'+
+  '<div class="compras-section-head"><h3>Contactos <span class="prov-count" id="ct-count"></span></h3><div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;"><button class="btn" id="ct-sect">✉ Sectores y avisos</button><button class="btn" id="ct-csv">⬇ CSV</button></div></div>'+
+  '<div class="settings-tabs" id="ct-modos"><button class="stabbtn active" data-modo="registro">Registro</button><button class="stabbtn" data-modo="pendientes">Pendientes <span id="ct-npend"></span></button><button class="stabbtn" data-modo="estad">Estadísticas</button></div>'+
+  '<div class="ct-fbar"><select id="ct-f-per" class="scope-select" aria-label="Período"><option value="mes">Este mes</option><option value="hoy">Hoy</option><option value="7">Últimos 7 días</option><option value="30">Últimos 30 días</option><option value="90">Últimos 90 días</option></select><select id="ct-f-tipo" class="scope-select" aria-label="Tipo"><option value="">Todos los tipos</option>'+CT_TIPOS.map(t => '<option value="'+t.id+'">'+t.l+'</option>').join('')+'</select><select id="ct-f-canal" class="scope-select" aria-label="Canal"><option value="">Todos los canales</option>'+CT_CANALES.map(c => '<option value="'+c[0]+'">'+c[1]+'</option>').join('')+'</select><input type="search" id="ct-f-q" class="prov-search" placeholder="Cliente, teléfono, detalle, Nº…" aria-label="Buscar"></div>'+
+  '<div id="ct-lista"><div class="day-wrap"><table class="day-table"><thead><tr><th>Nº</th><th>Fecha</th><th>Canal</th><th>Tipo</th><th>Cliente</th><th>Detalle</th><th>Derivado a</th><th>Estado</th><th>Cargó</th></tr></thead><tbody id="ct-body"></tbody></table></div><div class="bar-more" id="ct-mas"></div></div>'+
+  '<div id="ct-estad" hidden><div class="kpi-grid" id="ct-kpis"></div><div class="dash-grid"><div class="panel"><h4>Por tipo</h4><div id="ct-b-tipo"></div></div><div class="panel"><h4>Por canal</h4><div id="ct-b-canal"></div></div><div class="panel"><h4>Motivos de reclamo</h4><div id="ct-b-rec"></div></div><div class="panel"><h4>Servicio técnico: problema del equipo</h4><div id="ct-b-serv"></div></div><div class="panel"><h4>Motivos de baja</h4><div id="ct-b-baja"></div></div><div class="panel"><h4>Consultas</h4><div id="ct-b-cons"></div></div><div class="panel"><h4>Por día de la semana</h4><div id="ct-b-dia"></div></div><div class="panel"><h4>Por horario</h4><div id="ct-b-hora"></div></div><div class="panel"><h4>Clientes que más se contactaron</h4><div id="ct-b-cli"></div></div><div class="panel"><h4>Reclamos y serv. técnico: derivados a</h4><div id="ct-b-der"></div></div></div></div>'+
+  '<div class="legend"><div class="item">Los reclamos de producto pasan solos a Calidad (Reclamos de PT). Los pendientes muestran cuánto hace que están abiertos: en amarillo desde 2 días, en rojo desde 7. Los contactos no se borran: se anulan.</div></div>');
+$('ct-clientes-dl').innerHTML = CLIS_REC.concat(CLIENTES_TOP).map(c => '<option value="'+esc(c)+'">').join('');
+function ctChips(){ $('ct-canales').innerHTML = CT_CANALES.map(c => '<button type="button" class="ct-chip" data-canal="'+c[0]+'" aria-pressed="'+(ctCan===c[0])+'">'+c[2]+' '+c[1]+'</button>').join('');
+  $('ct-tipos').innerHTML = CT_TIPOS.map(t => '<button type="button" class="ct-chip" data-tipo="'+t.id+'" aria-pressed="'+(ctTip===t.id)+'">'+t.i+' '+t.l+'</button>').join(''); }
+function ctMotivoCambio(){ const m = $('ct-motivo').value; $('ct-prod-box').hidden = !CT_PROD_REC[m]; $('ct-derivar').value = ctDerivDef(ctTip, m); }
+function ctElegirTipo(id){ ctTip = id; const T = ctTipo(id); ctChips(); $('ct-campos').hidden = false;
+  $('ct-motivo').innerHTML = T.motivos.map(m => '<option>'+esc(m)+'</option>').join(''); $('ct-pend').checked = T.pend; ctMotivoCambio(); }
+function ctLimpiar(){ ctTip = ''; ctChips(); $('ct-campos').hidden = true; ['ct-cliente','ct-tel','ct-detalle','ct-lote'].forEach(id => $(id).value = ''); $('ct-unidad').value = ''; $('ct-cant').value = 1; }
+$('ct-carga').addEventListener('click', ev => { const c = ev.target.closest('[data-canal]'); if(c){ ctCan = c.dataset.canal; ctChips(); } const t = ev.target.closest('[data-tipo]'); if(t) ctElegirTipo(t.dataset.tipo); });
+$('ct-motivo').addEventListener('change', ctMotivoCambio);
+$('ct-limpiar').addEventListener('click', ctLimpiar);
+$('ct-adj').addEventListener('click', () => showToast('En el sistema real las fotos del celular o los PDF se guardan en la carpeta del contacto y, si es un reclamo de producto, Calidad los ve con el reclamo. En la demo no se suben archivos.'));
+function ctMail(c){ const s = CT_SECT.find(x => x[0]===c.deriv); return s ? 'Para: '+s[1]+'\nAsunto: Contacto #'+c.num+' · '+ctTipo(c.tipo).l+' · '+c.cliente+'\n\n'+c.motivo+(c.detalle?'\n'+c.detalle:'')+(c.tel?'\nTeléfono: '+c.tel:'')+'\n\nPara responder o marcarlo resuelto, tocá el enlace del mail (no hace falta entrar al sistema).' : ''; }
+$('ct-guardar').addEventListener('click', () => {
+  if(!ctTip) return showToast('Elegí qué es: pedido, reclamo, consulta…');
+  const cliente = $('ct-cliente').value.trim(); if(!cliente) return showToast('Completá el cliente.');
+  const motivo = $('ct-motivo').value, pend = $('ct-pend').checked;
+  const c = { id:'ct-n'+(state.seq++), num: Math.max.apply(null, state.contactos.map(x => x.num))+1, fecha: TODAY+'T'+String(new Date().getHours()).padStart(2,'0')+':'+String(new Date().getMinutes()).padStart(2,'0'), canal:ctCan, tipo:ctTip, motivo, cliente, tel:$('ct-tel').value.trim(), unidad:$('ct-unidad').value, detalle:$('ct-detalle').value.trim(), deriv:$('ct-derivar').value, estado: pend ? 'pendiente' : 'resuelto', resol:'', resuelto: pend ? null : TODAY, cargo:'Usuario demo', anulado:null, rc:null };
+  let extra = '';
+  if(CT_PROD_REC[motivo]){ const num = 'RC-'+String(state.reclamos.length+1).padStart(4,'0'); const cant = Math.max(1, +$('ct-cant').value||1);
+    state.reclamos.unshift({ id:'rc-n'+(state.seq++), num, fecha:TODAY, origen:'Atención telefónica', cliente, producto:$('ct-prod').value, lote:$('ct-lote').value.trim()||'BORROSO', vto:'', reclamo:CT_PROD_REC[motivo], desvio:'', envase:'', tapa:'', destino:'', estado:'Abierto', controlo:'', cargo:'Atención al cliente (contacto #'+c.num+')', cierre:null, cant });
+    c.rc = num; c.estado = 'en_curso'; c.resuelto = null; extra = ' Pasó a Calidad como '+num+'.'; }
+  state.contactos.unshift(c);
+  const mail = ctMail(c);
+  $('ct-aviso').hidden = false; $('ct-aviso').innerHTML = '<b>Contacto #'+c.num+' guardado.</b>'+esc(extra)+(mail ? ' Así le llega el aviso a <b>'+esc(c.deriv)+'</b> (en la demo no se envía):<div class="ct-mail">'+esc(mail)+'</div>' : '');
+  showToast('Contacto #'+c.num+' guardado.'+extra+(c.deriv?' Le avisamos por mail a '+c.deriv+'.':''));
+  ctLimpiar(); EXTRA_RENDER.contactos(); });
+function ctPeriodo(c){ const p = $('ct-f-per').value, f = c.fecha.slice(0,10); if(p==='mes') return monthKey(f)===monthKey(TODAY); if(p==='hoy') return f===TODAY; return f>=offsetDate(-(+p)); }
+function ctFiltrados(){ const t = $('ct-f-tipo').value, ca = $('ct-f-canal').value, q = $('ct-f-q').value.trim().toLowerCase();
+  return state.contactos.filter(c => (ctModo==='pendientes' ? ctAbierto(c) : ctPeriodo(c)) && (!t||c.tipo===t) && (!ca||c.canal===ca) && (!q || (c.num+' '+c.cliente+' '+c.tel+' '+c.detalle+' '+c.motivo).toLowerCase().includes(q))); }
+function ctEstadoHTML(c){ if(c.anulado) return '<span class="ct-est anul">Anulado</span><small class="ct-sub">'+esc(c.anulado)+'</small>';
+  if(c.estado==='resuelto') return '<span class="ct-est ok">Resuelto</span>';
+  const d = ctHace(c), cls = d>=7 ? 'rojo' : d>=2 ? 'amar' : ''; return '<span class="ct-est '+(c.estado==='en_curso'?'curso':'pend')+'">'+(c.estado==='en_curso'?'En curso':'Pendiente')+(c.rc?' · en Calidad':'')+'</span><small class="ct-sub '+cls+'">hace '+(d===0?'menos de 1 día':d===1?'1 día':d+' días')+'</small>'; }
+EXTRA_RENDER.contactos = function(){ ctChips();
+  [...$('ct-modos').querySelectorAll('[data-modo]')].forEach(b => b.classList.toggle('active', b.dataset.modo===ctModo));
+  const np = state.contactos.filter(ctAbierto).length; $('ct-npend').textContent = np ? '('+np+')' : '';
+  $('ct-f-per').disabled = ctModo==='pendientes'; $('ct-lista').hidden = ctModo==='estad'; $('ct-estad').hidden = ctModo!=='estad';
+  let L = ctFiltrados(); if(ctModo==='pendientes') L = L.slice().sort((a,b) => a.fecha.localeCompare(b.fecha));
+  $('ct-count').textContent = '· '+L.length;
+  if(ctModo!=='estad'){ const V = L.slice(0, 60);
+    $('ct-body').innerHTML = V.length ? V.map(c => { const d = ctHace(c), cls = c.anulado ? 'ct-anul' : ctAbierto(c) ? (d>=7?'ct-rojo':d>=2?'ct-amar':'') : '';
+      return '<tr class="day-row '+cls+'" data-ct="'+c.id+'"><td class="num day-route">#'+c.num+'</td><td class="num">'+fmtShort(c.fecha.slice(0,10))+' '+c.fecha.slice(11,16)+'</td><td>'+ctCanal(c.canal)[2]+' '+esc(ctCanal(c.canal)[1])+'</td><td>'+ctTipo(c.tipo).i+' '+esc(ctTipo(c.tipo).l)+'<small class="ct-sub">'+esc(c.motivo)+'</small></td><td>'+esc(c.cliente)+(c.tel?'<small class="ct-sub">'+esc(c.tel)+'</small>':'')+'</td><td class="day-note" style="min-width:180px">'+esc(c.detalle||'—')+(c.resol?'<small class="ct-sub">↳ '+esc(c.resol)+'</small>':'')+'</td><td>'+esc(c.deriv||'—')+'</td><td>'+ctEstadoHTML(c)+'</td><td>'+esc(c.cargo)+'</td></tr>'; }).join('') : '<tr class="day-row empty"><td colspan="9">'+(ctModo==='pendientes'?'No hay nada pendiente. 🎉':'No hay contactos con esos filtros.')+'</td></tr>';
+    $('ct-mas').textContent = L.length>60 ? 'Se muestran los 60 más '+(ctModo==='pendientes'?'viejos':'recientes')+' de '+L.length+'. Usá los filtros para encontrar el resto.' : ''; return; }
+  const A = L.filter(ctVivo), res = A.filter(c => ctTipo(c.tipo).pend && c.estado==='resuelto' && c.resuelto), prom = res.length ? res.reduce((s,c) => s+Math.max(0,daysBetween(c.fecha.slice(0,10), c.resuelto)), 0)/res.length : 0;
+  $('ct-kpis').innerHTML = [['tile-total','Contactos del período',A.length],['tile-route','Reclamos',A.filter(c => c.tipo==='reclamo').length],['tile-driver','Pendientes hoy',state.contactos.filter(ctAbierto).length],['tile-truck','Días promedio para resolver',prom.toLocaleString('es-AR',{maximumFractionDigits:1})]].map(k => '<div class="kpi-tile '+k[0]+'"><div class="kpi-label">'+k[1]+'</div><div class="kpi-value">'+k[2]+'</div></div>').join('');
+  const de = t => A.filter(c => c.tipo===t);
+  $('ct-b-tipo').innerHTML = bars(tallyBy(A, c => ctTipo(c.tipo).l), { fill:'var(--chart-route)' }); $('ct-b-canal').innerHTML = bars(tallyBy(A, c => ctCanal(c.canal)[1]), { fill:'var(--chart-driver)' });
+  $('ct-b-rec').innerHTML = bars(tallyBy(de('reclamo'), c => c.motivo), { fill:'var(--danger)' }); $('ct-b-serv').innerHTML = bars(tallyBy(de('servicio'), c => c.motivo), { fill:'#7c3aed' });
+  $('ct-b-baja').innerHTML = bars(tallyBy(de('baja'), c => c.motivo), { fill:'#ea580c' }); $('ct-b-cons').innerHTML = bars(tallyBy(de('consulta'), c => c.motivo), { fill:'#0891b2' });
+  const DN = ['Lun','Mar','Mié','Jue','Vie','Sáb']; $('ct-b-dia').innerHTML = bars(DN.map((n,i) => ({ label:n, count:A.filter(c => parseDate(c.fecha.slice(0,10)).getDay()===i+1).length })), { fill:'var(--chart-branch)' });
+  $('ct-b-hora').innerHTML = bars([['8 a 10',8,10],['10 a 12',10,12],['12 a 14',12,14],['14 a 16',14,16],['16 a 18',16,18]].map(([l,a,b]) => ({ label:l, count:A.filter(c => { const h = +c.fecha.slice(11,13); return h>=a && h<b; }).length })), { fill:'var(--chart-company)' });
+  $('ct-b-cli').innerHTML = bars(tallyBy(A, c => c.cliente).slice(0,8), { fill:'var(--accent)' }); $('ct-b-der').innerHTML = bars(tallyBy(A.filter(c => c.tipo==='reclamo'||c.tipo==='servicio'), c => c.deriv||'Sin derivar'), { fill:'var(--chart-occasional)' });
+};
+$('ct-modos').addEventListener('click', ev => { const b = ev.target.closest('[data-modo]'); if(b){ ctModo = b.dataset.modo; EXTRA_RENDER.contactos(); } });
+['ct-f-per','ct-f-tipo','ct-f-canal'].forEach(id => $(id).addEventListener('change', () => EXTRA_RENDER.contactos())); $('ct-f-q').addEventListener('input', () => EXTRA_RENDER.contactos());
+$('ct-csv').addEventListener('click', () => csvDownload('contactos-atencion-al-cliente', [['Nº','Fecha','Canal','Tipo','Motivo','Cliente','Teléfono','Unidad','Detalle','Derivado a','Estado','Resolución','Pasó a Calidad','Cargó','Anulado']].concat(ctFiltrados().map(c => [c.num,c.fecha.replace('T',' '),ctCanal(c.canal)[1],ctTipo(c.tipo).l,c.motivo,c.cliente,c.tel,c.unidad,c.detalle,c.deriv,c.anulado?'Anulado':({pendiente:'Pendiente',en_curso:'En curso',resuelto:'Resuelto'})[c.estado],c.resol,c.rc||'',c.cargo,c.anulado||'']))));
+mkOverlay('ct-overlay', '<h3 id="ct-o-tit">Contacto</h3><div class="sub" id="ct-o-sub"></div><div id="ct-o-det" style="font-size:13.5px; margin:0 0 10px;"></div>'+
+  '<div class="crew-fields"><div class="field"><label for="ct-o-est">Estado</label><select id="ct-o-est"><option value="pendiente">Pendiente</option><option value="en_curso">En curso</option><option value="resuelto">Resuelto</option></select></div><div class="field"><label for="ct-o-der">Derivado a</label><select id="ct-o-der"><option value="">— Nadie —</option>'+CT_SECT.map(s => '<option>'+s[0]+'</option>').join('')+'</select></div></div>'+
+  '<div class="field"><label for="ct-o-res">Cómo se resolvió / seguimiento</label><textarea id="ct-o-res" rows="2" maxlength="500" placeholder="Qué se hizo"></textarea></div>'+
+  '<div class="field"><label for="ct-o-anu">Motivo para anularlo <span class="fm-hint">solo si hace falta: no se borra, queda como anulado</span></label><input id="ct-o-anu" type="text" maxlength="120" placeholder="Ej: cargado dos veces"></div>'+
+  '<div class="modal-actions"><button class="btn" id="ct-o-anular">Anular</button><div style="display:flex; gap:8px; flex-wrap:wrap;"><button class="btn" id="ct-o-cancel">Cerrar</button><button class="btn primary" id="ct-o-save">Guardar</button></div></div>', 560);
+function ctAbrir(id){ ctEdit = state.contactos.find(c => c.id===id); if(!ctEdit) return; const c = ctEdit;
+  $('ct-o-tit').textContent = 'Contacto #'+c.num+' · '+ctTipo(c.tipo).l; $('ct-o-sub').textContent = fmtDate(c.fecha.slice(0,10))+' '+c.fecha.slice(11,16)+' · '+ctCanal(c.canal)[1]+' · cargó '+c.cargo;
+  $('ct-o-det').innerHTML = '<b>'+esc(c.cliente)+'</b>'+(c.tel?' · '+esc(c.tel):'')+(c.unidad?' · '+esc(c.unidad):'')+'<br>'+esc(c.motivo)+(c.detalle?' — '+esc(c.detalle):'')+(c.rc?'<br>🔬 Pasó a Calidad'+(c.rc!=='RC'?' como <b>'+esc(c.rc)+'</b>':'')+'. Cuando Calidad lo cierra, acá queda resuelto.':'')+(c.anulado?'<br><b style="color:var(--danger)">Anulado:</b> '+esc(c.anulado):'');
+  $('ct-o-est').value = c.estado; $('ct-o-der').value = c.deriv||''; $('ct-o-res').value = c.resol||''; $('ct-o-anu').value = '';
+  ['ct-o-est','ct-o-der','ct-o-res','ct-o-anu','ct-o-save','ct-o-anular'].forEach(x => $(x).disabled = !!c.anulado);
+  openOverlay('ct-overlay'); }
+$('ct-body').addEventListener('click', ev => { const tr = ev.target.closest('tr[data-ct]'); if(tr) ctAbrir(tr.dataset.ct); });
+$('ct-o-cancel').addEventListener('click', () => closeOverlay('ct-overlay'));
+$('ct-o-save').addEventListener('click', () => { const c = ctEdit; const est = $('ct-o-est').value, res = $('ct-o-res').value.trim(), der = $('ct-o-der').value;
+  if(est==='resuelto' && ctTipo(c.tipo).pend && !res) return showToast('Contá cómo se resolvió antes de cerrarlo.');
+  const nuevoDer = der && der!==c.deriv; Object.assign(c, { estado:est, resol:res, deriv:der, resuelto: est==='resuelto' ? (c.resuelto||TODAY) : null });
+  closeOverlay('ct-overlay'); showToast('Contacto #'+c.num+' actualizado.'+(nuevoDer?' Le avisamos por mail a '+der+'.':'')); EXTRA_RENDER.contactos(); });
+$('ct-o-anular').addEventListener('click', () => { const m = $('ct-o-anu').value.trim(); if(!m) return showToast('Escribí el motivo para anularlo.');
+  ctEdit.anulado = m; closeOverlay('ct-overlay'); showToast('Contacto #'+ctEdit.num+' anulado: queda en el registro pero no cuenta en las estadísticas.'); EXTRA_RENDER.contactos(); });
+mkOverlay('ct-sect-overlay', '<h3>Sectores y avisos</h3><div class="sub">A qué mail le llega el aviso a cada sector cuando se le deriva un contacto. Desde el mail pueden contestar y marcarlo resuelto sin entrar al sistema.</div><div id="ct-sect-body"></div><div class="modal-actions"><button class="btn" id="ct-sect-cancel">Cancelar</button><button class="btn primary" id="ct-sect-ok">Guardar</button></div>', 560);
+$('ct-sect').addEventListener('click', () => { $('ct-sect-body').innerHTML = CT_SECT.map((s,i) => '<div class="field"><label for="ct-se-'+i+'">'+esc(s[0])+'</label><input id="ct-se-'+i+'" type="email" value="'+esc(s[1])+'" style="width:100%"></div>').join(''); openOverlay('ct-sect-overlay'); });
+$('ct-sect-cancel').addEventListener('click', () => closeOverlay('ct-sect-overlay'));
+$('ct-sect-ok').addEventListener('click', () => { CT_SECT.forEach((s,i) => { const v = $('ct-se-'+i).value.trim(); if(v) s[1] = v; }); closeOverlay('ct-sect-overlay'); showToast('Listo: los avisos salen a esos mails.'); });
+// Pestaña dentro de Comercial
+$('tab-comercial').insertAdjacentHTML('afterend', '<button class="viewtab" id="tab-contactos">Atención al cliente</button>');
+VIEWS.push('contactos'); $('tab-contactos').addEventListener('click', () => switchView('contactos'));
+(function(){ const a = AREAS.find(x => x.id==='comercial'); a.tabs.push('contactos'); a.desc = 'Cumplimiento del presupuesto, facturación por unidad de negocio, clientes, altas/bajas y atención al cliente.'; const c = document.querySelector('[data-area="comercial"] .hc-d'); if(c) c.textContent = a.desc; })();
+GUIAS.comercial.push(['Atención al cliente','Anotá cada llamada o WhatsApp: pedidos, reclamos, servicio técnico. Lo pendiente se sigue y los reclamos de producto pasan solos a Calidad.',()=>switchView('contactos')]);
+GUIAS.comercial.push(['Llamadas del sistema','En el tablero, los reclamos y pedidos del mes con sus siglas, contados solos desde el registro de contactos.',()=>switchView('comercial')]);
+PESTANAS.splice(PESTANAS.findIndex(p => p[0]==='comercial')+1, 0, ['contactos','Atención al cliente']);
+Object.keys(PERFILES).forEach(p => PERFILES[p].contactos = p==='Gerencia' ? 'ver' : p==='Administración' ? 'ver' : p==='Calidad' ? 'ver' : 'oculta');
+
+// Tablero comercial: Llamadas del sistema (desde el registro) y Dispensers frío/calor
+const CT_LLAM = [['DP','Disconformidad producto'],['RS','Reclamo servicio'],['BP','Bidón pinchado'],['NPR','No pasó repartidor'],['PP llamada','Pedidos por llamada'],['PP redes','Pedidos por redes sociales'],['PP email','Pedidos por email'],['PP WhatsApp','Pedidos por WhatsApp']];
+function ctCodigo(c){ if(c.tipo==='reclamo'){ if(c.motivo==='No pasó el repartidor') return 'NPR'; if(c.motivo==='Bidón pinchado') return 'BP'; if(c.rc || CT_PROD_REC[c.motivo]) return 'DP'; return 'RS'; }
+  if(c.tipo==='pedido') return ({ llamada:'PP llamada', redes:'PP redes', email:'PP email', whatsapp:'PP WhatsApp' })[c.canal] || ''; return ''; }
+const DFC = {}; (function(){ const R = rng(20261221); COM.meses.forEach(m => { DFC[m] = { venta: 3+Math.floor(R()*7), rep: 14+Math.floor(R()*18), serv: 22+Math.floor(R()*20), ped: 25+Math.floor(R()*18) }; DFC[m].plata = DFC[m].venta*285000 + DFC[m].rep*18500 + DFC[m].serv*24000; }); })();
+(function(){ const g = $('view-comercial').querySelector('.dash-grid');
+  g.insertAdjacentHTML('beforeend', '<div class="panel panel-wide"><h4>Llamadas del sistema · desde el registro de contactos</h4><div id="com-llam"></div></div><div class="panel panel-wide"><h4>Dispensers frío/calor · ventas, repuestos y servicio técnico</h4><div id="com-dfc"></div></div>');
+  const base = EXTRA_RENDER.comercial;
+  EXTRA_RENDER.comercial = function(){ base();
+    const ms = COM.meses.slice(-12).filter(m => m<=comMes).slice(-4).reverse(); const V = state.contactos.filter(ctVivo);
+    $('com-llam').innerHTML = '<div class="day-wrap"><table class="day-table"><thead><tr><th>Mes</th>'+CT_LLAM.map(c => '<th class="num" title="'+esc(c[1])+'">'+esc(c[0])+'</th>').join('')+'<th class="num">Total</th></tr></thead><tbody>'+ms.map(m => { const L = V.filter(c => monthKey(c.fecha)===m); const n = CT_LLAM.map(c => L.filter(x => ctCodigo(x)===c[0]).length); const desde = L.length && L[L.length-1].fecha.slice(0,10) > m+'-05';
+        return '<tr class="day-row"><td>'+mLabel(m)+(m===monthKey(TODAY)?' <small class="ct-sub" style="display:inline">en curso</small>':'')+(desde?' <small class="ct-sub" style="display:inline">parcial</small>':'')+'</td>'+n.map(x => '<td class="num">'+x+'</td>').join('')+'<td class="num" style="font-weight:700">'+n.reduce((s,x) => s+x, 0)+'</td></tr>'; }).join('')+'</tbody></table></div><div class="ct-sig">'+CT_LLAM.map(c => '<b>'+esc(c[0])+'</b> '+esc(c[1].charAt(0).toLowerCase()+c[1].slice(1))).join(' · ')+'. Se cuentan solas desde Atención al cliente: los reclamos de producto que pasaron a Calidad son DP.</div>';
+    const md = COM.meses.slice(-12).filter(m => m<=comMes).slice(-6).reverse();
+    $('com-dfc').innerHTML = '<div class="day-wrap"><table class="day-table"><thead><tr><th>Mes</th><th class="num">Máquinas vendidas</th><th class="num">Repuestos y canillas</th><th class="num">Servicios técnicos</th><th class="num">Total $</th><th class="num" title="Pedidos de servicio técnico del registro de contactos">Pedidos serv. téc.</th></tr></thead><tbody>'+md.map(m => { const d = DFC[m]; const ped = V.filter(c => c.tipo==='servicio' && monthKey(c.fecha)===m).length;
+        return '<tr class="day-row"><td>'+mLabel(m)+'</td><td class="num">'+d.venta+'</td><td class="num">'+d.rep+'</td><td class="num">'+d.serv+'</td><td class="num">'+fmtM(d.plata)+'</td><td class="num">'+(m>monthKey(offsetDate(-125)) ? ped : d.ped)+'</td></tr>'; }).join('')+'</tbody></table></div><div class="ct-sig">Ventas, repuestos y servicios salen de la facturación del mes. Los pedidos de servicio técnico se cuentan del registro de contactos (si un mes no tiene registro, quedan los cargados a mano).</div>';
+  };
+})();
+// Calidad › Acciones de mejora: aviso por mail al responsable y recordatorios
+(function(){ const lg = $('view-ncpac').querySelector('.legend .item'); if(lg) lg.textContent = 'Al guardar una acción le llega un mail al responsable con el hallazgo y el límite. Después le llegan recordatorios 7 días y 1 día antes del vencimiento; si vence y sigue abierta, se marca en rojo y se le avisa a Calidad.';
+  $('am-resp').insertAdjacentHTML('afterend', '<div class="fm-hint" style="font-size:11.5px; margin-top:3px">Le llega un mail con la acción y recordatorios antes del límite.</div>');
+  let amN = state.acciones.length; $('am-save').addEventListener('click', () => { if(state.acciones.length<=amN) return; amN = state.acciones.length; const a = state.acciones[0]; if(a && a.resp) setTimeout(() => showToast('Acción '+a.num+' registrada. Le mandamos un mail a '+a.resp+' con el hallazgo y el límite ('+fmtDate(a.limite)+'), y le van a llegar recordatorios 7 días y 1 día antes.'), 50); });
+  GUIAS.calidad.push(['Avisos al responsable','Cada acción de mejora le avisa por mail al responsable y le recuerda antes del vencimiento.',()=>switchView('ncpac')]);
+})();
 
 function seedNov(){ seedFacturasNov(); seedCompras(); seedAnticipo(); seedExtracto(); }
 
