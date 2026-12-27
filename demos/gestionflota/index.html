@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es" data-theme="light">
 <head>
-<!-- base: 110e4cd · 2026-12-21 -->
+<!-- base: a2c8225 · 2026-12-24 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#223C7E">
@@ -812,6 +812,84 @@ tr.ct-amar td{background:#fef9c3;} tr.ct-rojo td{background:color-mix(in srgb, v
 .fm-hint{font-weight:400; font-size:11.5px; color:var(--muted); text-transform:none; letter-spacing:0;}
 .ct-sig{font-size:12px; color:var(--muted); margin-top:6px; line-height:1.6;}
 @media (max-width:640px){ .ct-grid{grid-template-columns:1fr 1fr;} .ct-span2{grid-column:1 / -1;} .ct-et{min-width:0; width:100%; padding:0;} .ct-fbar select, .ct-fbar input{max-width:none; flex:1 1 140px;} }
+/* ===== Agregado dic-2026: stock de sucursales, recepciones con visto final, registros del SGC ===== */
+.modal:not(.wide){max-height:calc(100vh - 32px); overflow-y:auto;}
+.modal-actions{flex-wrap:wrap;} .modal-actions .left{flex-wrap:wrap;} .modal-actions .btn{white-space:nowrap;} .modal-actions > .btn.primary{margin-left:auto;}
+.oc-badge.en_camino{background:color-mix(in srgb, #0891b2 16%, var(--surface)); color:#0891b2;}
+.oc-badge.demorado{background:color-mix(in srgb, var(--danger) 12%, var(--surface)); color:var(--danger);}
+.re-items td, .re-items th{font-size:12.5px;} .re-items tr.completo td{color:var(--muted); background:var(--surface-2);}
+.re-cant{width:84px; text-align:right; font:inherit; font-size:14px; font-weight:700; border:1px solid var(--border); border-radius:8px; padding:5px 7px; background:var(--bg); color:var(--ink);}
+.re-cant:disabled{opacity:.6; cursor:not-allowed;} .re-cant.mal{border-color:var(--danger); box-shadow:0 0 0 1px var(--danger);}
+.re-chk{display:flex; gap:8px; align-items:flex-start; font-size:13px; margin:6px 0;} .re-chk[hidden]{display:none;} .re-chk:has(input:disabled){opacity:.5;}
+.re-resumen{font-size:13px; line-height:1.5; background:var(--surface-2); border-radius:10px; padding:8px 10px; min-height:20px;}
+tr.rec-pend td{background:#fffbeb; cursor:pointer;} tr.rec-anul td{opacity:.55; text-decoration:line-through;}
+.ct-aviso[hidden]{display:none;}
+.rs-mail.fiestas{background:#fff8ee; border-color:#ecdcc8; border-top:5px solid #b3122d;} .rs-mail.fiestas .rs-mail-h{font-family:Georgia,"Times New Roman",serif; color:#7d1024; font-size:16px;}
+.rs-saludo{display:inline-block; margin:0 0 10px; background:#b3122d; border:2px solid #f5c542; border-radius:999px; padding:5px 14px; font-family:Georgia,"Times New Roman",serif; font-style:italic; color:#fff; font-size:13.5px;}
+.rs-mail.fiestas .rs-k div{background:#fff; border-top:3px solid #1f7a37;}
+/* Stock de sucursales */
+.stk-hoy{display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:0 0 10px; font-size:12.5px;}
+.stk-hoy-t{color:var(--muted); font-weight:700; margin-right:2px;}
+.stk-chip{border-radius:999px; padding:3px 10px; font-weight:600;} .stk-chip.ok{background:#dcfce7; color:#166534;} .stk-chip.falta{background:var(--surface-2); color:var(--muted);}
+.stk-fbar{display:flex; flex-wrap:wrap; gap:10px 14px; align-items:center; margin:0 0 10px; font-size:12.5px; color:var(--ink-2);} .stk-fbar label{display:flex; gap:6px; align-items:center;}
+.stk-wrap{max-height:max(340px, calc(100vh - 290px)); overflow:auto;}
+.stk-table{--sw1:118px; --sw2:150px;}
+.stk-table td, .stk-table th{font-size:12.5px; padding:6px 8px; white-space:nowrap;}
+.stk-table td.num, .stk-table th.num{text-align:right; font-variant-numeric:tabular-nums;}
+table.day-table.stk-table th.num{font-size:13.5px; font-weight:800; color:var(--ink); text-transform:none; letter-spacing:0;}
+.stk-table td.num{font-size:15.5px; font-weight:600;}
+.stk-table td.neg, .stk-celda b.neg{color:var(--danger);}
+.stk-table thead{position:sticky; top:0; z-index:4; box-shadow:0 2px 4px rgba(15,23,42,.08);}
+table.day-table.stk-table thead th, .stk-table thead td{top:auto;}
+.stk-table tfoot{position:sticky; bottom:0; z-index:3;} .stk-table tfoot td{background:var(--surface-2); font-weight:800; border-top:2px solid var(--border);}
+.stk-table th.sticky, .stk-table td.sticky{position:sticky; left:0; background:var(--surface); z-index:1; min-width:var(--sw1); width:var(--sw1); box-sizing:border-box;}
+.stk-table th.sticky2, .stk-table td.sticky2{position:sticky; left:var(--sw1); background:var(--surface); z-index:1; min-width:var(--sw2); max-width:220px; white-space:normal;}
+table.day-table.stk-table thead th.sticky, table.day-table.stk-table thead th.sticky2, .stk-table thead td.sticky, .stk-table thead td.sticky2{z-index:5; background:var(--surface-2);}
+.stk-table tr.stk-actual td{background:#e0f2fe; font-weight:800; color:#075985;} .stk-table tr.stk-actual td.num{font-size:16.5px;} .stk-table tr.stk-actual td.neg{color:var(--danger);}
+.stk-table tbody tr.day-row{cursor:pointer;} .stk-table tr.stk-gen td:first-child{font-weight:700;}
+.stk-tipo{display:block; font-size:10.5px; color:var(--muted); font-weight:600;}
+.stk-table tr.anulada td{opacity:.5; text-decoration:line-through;}
+.stk-quien{color:var(--muted); font-size:11.5px !important;}
+.stk-tag{font-size:10.5px; font-weight:700; border-radius:6px; padding:1px 6px; margin-right:3px;} .stk-tag.mod{background:#fef3c7; color:#92400e;} .stk-tag.anul{background:var(--surface-2); color:var(--muted);}
+.stk-nota{font-size:12.5px; color:var(--ink-2); line-height:1.55; margin-top:12px;}
+.stk-vacio{text-align:center; color:var(--muted); padding:20px !important;}
+.stk-table tr.stk-nueva td, .stk-table tr.stk-nueva td.sticky, .stk-table tr.stk-nueva td.sticky2{background:#fffbeb; padding:4px 3px; cursor:default;}
+.stk-table tr.stk-nueva input, .stk-table tr.stk-nueva select{font:inherit; font-size:12.5px; border:1px solid var(--border); border-radius:6px; padding:4px 5px; background:#fff; color:var(--ink); max-width:100%; box-sizing:border-box;}
+.stk-table tr.stk-nueva input[type=date]{width:112px;} .stk-table tr.stk-nueva select, .stk-table tr.stk-nueva #stk-n-ref{width:100%; margin-top:3px;}
+.stk-table tr.stk-nueva input.stk-q{width:62px; text-align:right; font-size:15px; font-weight:700;}
+.stk-table td[data-sel]{cursor:cell; user-select:none; -webkit-user-select:none;}
+.stk-table td.sel{background:#dbeafe !important; box-shadow:inset 0 0 0 2px #2563eb;}
+.stk-carga-pie{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:8px 0;} .stk-carga-pie[hidden], #stk-repo[hidden], .stk-suma[hidden], #stk-n-motivo[hidden]{display:none !important;}
+.stk-carga-pie input{font:inherit; font-size:13px; border:1px solid var(--border); border-radius:8px; padding:7px 10px; background:var(--bg); color:var(--ink); flex:1 1 220px; min-width:0;}
+.stk-suma{position:fixed; left:50%; bottom:18px; transform:translateX(-50%); z-index:44; display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center; max-width:calc(100vw - 130px); background:#1e3a8a; color:#fff; border-radius:14px; padding:8px 14px; font-size:13.5px; box-shadow:0 8px 24px rgba(0,0,0,.25);}
+.stk-suma small{opacity:.75;} .stk-suma .btn{padding:3px 10px; font-size:12.5px;}
+.stk-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(104px, 1fr)); gap:8px; margin:6px 0 12px;}
+.stk-celda{display:flex; flex-direction:column; gap:3px; font-size:11px; font-weight:700; color:var(--ink-2);} .stk-celda b{font-size:16px; text-align:right;}
+.stk-celda input{font:inherit; font-size:14px; font-weight:600; text-align:right; border:1px solid var(--border); border-radius:8px; padding:6px 8px; background:var(--bg); color:var(--ink); width:100%; box-sizing:border-box;}
+.rep-kpis{margin-bottom:12px;} .rep-dias{width:70px;}
+.rep-table td, .rep-table th{font-size:12.5px;} .rep-table td.num{text-align:right;} .rep-table td.neg{color:var(--danger);}
+.rep-table tr.rep-suc td{background:var(--surface-2); font-weight:800; font-size:13.5px;} .rep-table tr.rep-suc td > span{margin-right:10px;} .rep-table tr.rep-suc .btn{padding:4px 10px; font-size:12px;}
+.rep-man{width:62px; text-align:right; font:inherit; font-size:12.5px; border:1px solid var(--border); border-radius:6px; padding:3px 5px; background:var(--bg); color:var(--ink);}
+.rep-est{display:inline-block; font-size:11.5px; font-weight:800; border-radius:999px; padding:2px 9px;} .rep-est.bajo{background:#fee2e2; color:#b91c1c;} .rep-est.aten{background:#fef3c7; color:#92400e;} .rep-est.ok{background:#dcfce7; color:#166534;}
+.rep-acc{white-space:nowrap;} .rep-acc .btn{padding:4px 9px; font-size:12px; margin-right:4px;}
+/* Registros editables: reclamos a proveedores, análisis y SGC · Dirección */
+.reg-tabs{margin:0 0 12px; flex-wrap:wrap;} .reg-tabs .stabbtn small{color:var(--muted); font-weight:600; margin-left:4px;}
+.reg-head{display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; align-items:flex-start; margin:4px 0 10px;} .reg-head h3{margin:0;}
+.reg-norma{font-size:12px; font-weight:700; color:#b45309; margin-top:3px;} .reg-desc{font-size:12.5px; color:var(--ink-2); max-width:820px; margin-top:3px;}
+.reg-resumen{display:flex; flex-wrap:wrap; gap:10px 22px; align-items:flex-start; margin-bottom:10px;}
+.reg-res{display:flex; flex-wrap:wrap; gap:6px; align-items:center;}
+.reg-res-t{font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); margin-right:2px;}
+.reg-chip{--c:#475569; border:1px solid color-mix(in srgb, var(--c) 35%, transparent); background:color-mix(in srgb, var(--c) 9%, var(--surface)); color:var(--c); border-radius:999px; padding:3px 10px; font:inherit; font-size:12px; font-weight:700; cursor:pointer;}
+.reg-chip b{font-weight:800; margin-left:5px;} .reg-chip.activo{background:var(--c); color:#fff;}
+.reg-tag{--c:#475569; display:inline-block; font-size:11.5px; font-weight:800; padding:2px 8px; border-radius:999px; background:color-mix(in srgb, var(--c) 13%, transparent); color:var(--c); white-space:nowrap;}
+.reg-table td{vertical-align:top; font-size:12.5px;} .reg-table td.reg-nw{white-space:nowrap;} .reg-table td.reg-largo{min-width:240px; max-width:440px; white-space:normal;} .reg-table tbody tr{cursor:pointer;}
+.reg-form{display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:0 14px; max-height:60vh; overflow-y:auto;} .reg-form .reg-full{grid-column:1 / -1;}
+.reg-form textarea, .reg-form input, .reg-form select{width:100%; box-sizing:border-box;} .reg-form input[type=date]{font:inherit; font-size:14px; border:1px solid var(--border); background:var(--bg); color:var(--ink); border-radius:8px; padding:7px 10px;}
+.reg-calc{padding:8px 0; font-weight:700;}
+.reg-matriz table{border-collapse:separate; border-spacing:3px; font-size:11px;} .reg-matriz th{color:var(--muted); font-weight:700; padding:0 4px;}
+.reg-matriz td{--c:#94a3b8; width:30px; height:24px; text-align:center; border-radius:6px; background:color-mix(in srgb, var(--c) 14%, transparent); color:var(--c); font-weight:800;}
+.reg-matriz td.con{cursor:pointer; background:color-mix(in srgb, var(--c) 32%, transparent);} .reg-matriz td.activo{outline:2px solid var(--c);}
+@media (max-width:640px){ .stk-table{--sw1:92px; --sw2:106px;} .stk-table tr.stk-nueva input[type=date]{width:86px;} .stk-table td.num{font-size:14.5px;} .stk-suma{left:12px; right:88px; transform:none; max-width:none; font-size:12.5px;} .reg-form{grid-template-columns:1fr;} .reg-table td.reg-largo{min-width:200px;} #toolbar-day .monthnav{flex-wrap:wrap; max-width:100%;} #toolbar-day .monthnav .label{min-width:0; font-size:14px;} }
 </style>
 <!-- Google Analytics -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-EN79W6GGYW"></script>
@@ -3048,7 +3126,7 @@ function seedFacturasNov(){ state.facturas.forEach(f => { if(f.centro===0) f.mov
 // ---------------- Seguimiento de compras: solicitud → orden de compra → recepción → factura ----------------
 const SECTORES = ['Producción','Logística','Mantenimiento','Depósito','Calidad','Administración','Comercial'];
 const SOLICITANTES = { 'Producción':'J. Herrera', 'Logística':'R. Gómez', 'Mantenimiento':'C. Vera', 'Depósito':'S. Ibáñez', 'Calidad':'M. Paredes', 'Administración':'L. Benítez', 'Comercial':'P. Ríos' };
-const SOL_EST = { pendiente:'Pendiente', cotizando:'Cotizando', en_compra:'En compra', comprada:'Comprada (en camino)', parcial:'Recibida parcial', entregada:'Entregada', rechazada:'Rechazada', anulada:'Anulada' };
+const SOL_EST = { pendiente:'Pendiente', cotizando:'Cotizando', en_compra:'En compra', comprada:'Comprada', en_camino:'En camino', demorado:'Demorado', parcial:'Recibida parcial', entregada:'Entregada', rechazada:'Rechazada', anulada:'Anulada' };
 state.recepciones = []; state.solicitudes = [];
 function seedCompras(){
   let nr = 1;
@@ -3063,13 +3141,13 @@ function seedCompras(){
   // una recepción parcial en camino
   const oc24 = ocById('oc24'); if(oc24) state.recepciones.push({ id:'rcp'+nr, num:nr++, fecha:offsetDate(-4), ocId:'oc24', remito:'R-0002-00031877', total:false, resultado:'Parcial', nota:'Llegaron 5.000 de 9.000 litros' });
 }
-const recsDe = ocId => state.recepciones.filter(r => r.ocId===ocId);
+const recsDe = ocId => state.recepciones.filter(r => r.ocId===ocId && !r.porConfirmar && !r.anulada);
 function solEstado(s){ if(s.anulada) return 'anulada'; if(s.rechazada) return 'rechazada'; if(!s.ocId) return s.tomada ? 'cotizando' : 'pendiente';
-  const rs = recsDe(s.ocId); if(rs.some(r => r.total)) return 'entregada'; if(rs.length) return 'parcial'; const o = ocById(s.ocId); return o && (o.estado==='aprobada'||o.estado==='recibida') ? 'comprada' : 'en_compra'; }
-const solAbierta = s => ['pendiente','cotizando','en_compra','comprada','parcial'].includes(solEstado(s));
-const solDemorada = s => solAbierta(s) && s.para < TODAY;
+  const rs = recsDe(s.ocId); if(rs.some(r => r.total)) return 'entregada'; if(rs.length) return 'parcial'; if(s.marca) return s.marca; const o = ocById(s.ocId); return o && (o.estado==='aprobada'||o.estado==='recibida') ? 'comprada' : 'en_compra'; }
+const solAbierta = s => ['pendiente','cotizando','en_compra','comprada','en_camino','demorado','parcial'].includes(solEstado(s));
+const solDemorada = s => solAbierta(s) && (s.para < TODAY || solEstado(s)==='demorado' || s.marca==='demorado');
 const solLabel = n => 'SC-'+String(n).padStart(4,'0');
-const solBadge = e => '<span class="oc-badge '+({pendiente:'pendiente',cotizando:'pendiente',en_compra:'aprobada',comprada:'aprobada',parcial:'parcial',entregada:'recibida',rechazada:'anulada',anulada:'anulada'}[e])+'">'+SOL_EST[e]+'</span>';
+const solBadge = e => '<span class="oc-badge '+({pendiente:'pendiente',cotizando:'pendiente',en_compra:'aprobada',comprada:'aprobada',en_camino:'en_camino',demorado:'demorado',parcial:'parcial',entregada:'recibida',rechazada:'anulada',anulada:'anulada'}[e])+'">'+SOL_EST[e]+'</span>';
 $('ctab-art').insertAdjacentHTML('afterend', '<button class="stabbtn" id="ctab-sol">Solicitudes</button><button class="stabbtn" id="ctab-rec">Recepciones</button><button class="stabbtn" id="ctab-seg">Seguimiento</button>');
 $('csec-art').insertAdjacentHTML('afterend',
   '<div id="csec-sol" hidden><div class="compras-section-head"><h3>Solicitudes de compra</h3><div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;"><select id="sol-f" class="scope-select" style="max-width:190px;" aria-label="Filtrar solicitudes"><option value="abiertas">Abiertas</option><option value="demoradas">⏰ Demoradas</option>'+Object.keys(SOL_EST).map(k => '<option value="'+k+'">'+SOL_EST[k]+'</option>').join('')+'<option value="todas">Todas</option></select><button class="btn" id="sol-csv">⬇ RG-0708</button><button class="btn primary edit-action" id="sol-new">+ Nueva solicitud</button></div></div>'+
@@ -3084,10 +3162,6 @@ function solFiltradas(){ const f = $('sol-f').value; return state.solicitudes.fi
 function renderSolicitudes(){ const L = solFiltradas();
   $('sol-body').innerHTML = L.length ? L.map(s => { const e = solEstado(s), dem = solDemorada(s); return '<tr class="day-row" data-id="'+s.id+'"><td class="num day-route">'+solLabel(s.num)+'</td><td class="num">'+fmtDate(s.fecha)+'</td><td>'+esc(s.sector)+'<div style="font-size:11.5px;color:var(--muted)">'+esc(s.quien)+'</div></td><td>'+s.items.map(i => fmtInt(i.cant)+' '+esc(i.um.toLowerCase())+' · '+esc(i.desc)).join('<br>')+'</td><td class="num"'+(dem?' style="color:var(--danger);font-weight:700" title="Demorada"':'')+'>'+fmtDate(s.para)+(dem?' ⏰':'')+'</td><td>'+ocLbl(ocById(s.ocId))+'</td><td>'+solBadge(e)+'</td></tr>'; }).join('')
     : '<tr class="day-row empty"><td colspan="7">No hay solicitudes con ese filtro.</td></tr>'; }
-function renderRecepciones(){ const L = state.recepciones.slice().sort((a,b) => b.num-a.num);
-  $('rec-body').innerHTML = L.length ? L.map(r => { const o = ocById(r.ocId); const fac = state.facturas.find(f => f.ocId===r.ocId && f.estado!=='anulada');
-    return '<tr class="day-row"><td class="num">'+String(r.num).padStart(4,'0')+'</td><td class="num">'+fmtDate(r.fecha)+'</td><td class="day-route">'+esc(o?proveedorNombre(o.proveedorId):'—')+'</td><td class="num">'+(o?ocNumeroLabel(o.numero):'—')+'</td><td class="num">'+esc(r.remito)+'</td><td>'+(r.total?'Todo':'Parcial')+(r.nota?'<div style="font-size:11.5px;color:var(--muted)">'+esc(r.nota)+'</div>':'')+'</td><td><span class="oc-badge '+(r.resultado==='Conforme'?'recibida':r.resultado==='Parcial'?'parcial':'pendiente')+'">'+esc(r.resultado)+'</span></td><td>'+(fac?esc(fac.numero):'<span style="color:var(--danger)">Sin factura</span>')+'</td></tr>'; }).join('')
-    : '<tr class="day-row empty"><td colspan="8">Todavía no hay recepciones.</td></tr>'; }
 function segData(){ const dem = state.solicitudes.filter(solDemorada).map(s => ({ s, dias: daysBetween(s.para, TODAY) })).sort((a,b) => b.dias-a.dias);
   const ocsRec = [...new Set(state.recepciones.map(r => r.ocId))]; const sinF = ocsRec.map(ocById).filter(o => o && !state.facturas.some(f => f.ocId===o.id && f.estado!=='anulada'));
   const factSinRec = state.facturas.filter(f => f.ocId && f.estado!=='anulada' && !recsDe(f.ocId).length); return { dem, sinF, factSinRec }; }
@@ -3107,8 +3181,8 @@ function openSolicitud(id){ solEdit = id ? state.solicitudes.find(s => s.id===id
   if(!s) $('sol-form').innerHTML = '<div class="crew-fields"><div class="field"><label for="so-sec">Sector</label><select id="so-sec">'+SECTORES.map(x => '<option>'+x+'</option>').join('')+'</select></div><div class="field"><label for="so-para">Para cuándo</label><input type="date" id="so-para" value="'+offsetDate(10)+'"></div></div><div class="field"><label for="so-desc">Qué necesita</label><input id="so-desc" maxlength="80" placeholder="Ej: guantes de nitrilo talle M"></div><div class="crew-fields"><div class="field"><label for="so-cant">Cantidad</label><input id="so-cant" inputmode="decimal" value="1"></div><div class="field"><label for="so-um">Unidad</label><select id="so-um"><option>Unidad</option><option>Caja</option><option>Paquete</option><option>Kg</option><option>Litro</option><option>Metro</option><option>Rollo</option><option>Servicio</option></select></div></div>';
   else if(e==='pendiente') $('sol-form').innerHTML = '<p style="font-size:13.5px">'+esc(s.items[0].desc)+' · '+fmtInt(s.items[0].cant)+' '+esc(s.items[0].um.toLowerCase())+'</p><div class="sub">Compras la toma para cotizar, o la rechaza con un motivo.</div><div class="field"><label for="so-mot">Motivo (si la rechazás)</label><input id="so-mot" maxlength="80"></div>';
   else if(e==='cotizando') $('sol-form').innerHTML = '<p style="font-size:13.5px">'+esc(s.items[0].desc)+' · '+fmtInt(s.items[0].cant)+' '+esc(s.items[0].um.toLowerCase())+'</p><div class="crew-fields"><div class="field"><label for="so-prov">Proveedor</label><select id="so-prov">'+state.proveedores.slice().sort((a,b) => a.nombre.localeCompare(b.nombre)).map(p => '<option value="'+p.id+'">'+esc(p.nombre)+'</option>').join('')+'</select></div><div class="field"><label for="so-precio">Precio total</label><input id="so-precio" inputmode="decimal" placeholder="0,00"></div></div><div class="sub">Se genera la orden de compra al proveedor, ligada a esta solicitud.</div>';
-  else { const o = ocById(s.ocId); const rs = s.ocId ? recsDe(s.ocId) : []; $('sol-form').innerHTML = '<p style="font-size:13.5px">'+esc(s.items[0].desc)+' · '+fmtInt(s.items[0].cant)+' '+esc(s.items[0].um.toLowerCase())+'</p><div class="seg-line"><b>Estado:</b> '+solBadge(e)+'</div>'+(o?'<div class="seg-line"><b>Orden de compra:</b> '+ocLbl(o)+' · '+fmtMoney(o.monto)+'</div>':'')+(rs.length?'<div class="seg-line"><b>Recepción:</b> '+rs.map(r => fmtDate(r.fecha)+' · '+esc(r.remito)+' · '+esc(r.resultado)).join('<br>')+'</div>':'')+(s.rechazada?'<div class="seg-line"><b>Rechazada:</b> '+esc(s.rechazada.motivo)+'</div>':''); }
-  $('sol-save').textContent = !s ? 'Guardar' : e==='pendiente' ? 'Tomar (cotizando)' : e==='cotizando' ? 'Generar orden de compra' : 'Cerrar';
+  else { const o = ocById(s.ocId); const rs = s.ocId ? recsDe(s.ocId) : []; $('sol-form').innerHTML = '<p style="font-size:13.5px">'+esc(s.items[0].desc)+' · '+fmtInt(s.items[0].cant)+' '+esc(s.items[0].um.toLowerCase())+'</p><div class="seg-line"><b>Estado:</b> '+solBadge(e)+'</div>'+(o?'<div class="seg-line"><b>Orden de compra:</b> '+ocLbl(o)+' · '+fmtMoney(o.monto)+'</div>':'')+(rs.length?'<div class="seg-line"><b>Recepción:</b> '+rs.map(r => fmtDate(r.fecha)+' · '+esc(r.remito)+' · '+esc(r.resultado)).join('<br>')+'</div>':'')+(s.rechazada?'<div class="seg-line"><b>Rechazada:</b> '+esc(s.rechazada.motivo)+'</div>':'')+(['comprada','en_camino','demorado','parcial'].includes(e)?'<div class="field" style="margin-top:10px"><label for="so-marca">Estado (lo marca Compras)</label><select id="so-marca">'+(e==='parcial'?'<option value="">Recibida parcial</option><option value="demorado">Demorado (lo que falta)</option>':'<option value="">Comprada</option><option value="en_camino">En camino</option><option value="demorado">Demorado</option>')+'</select><div class="fm-hint">Cuando se registra la recepción, el estado cambia solo.</div></div>':''); const mk = $('so-marca'); if(mk) mk.value = s.marca||''; }
+  $('sol-save').textContent = !s ? 'Guardar' : e==='pendiente' ? 'Tomar (cotizando)' : e==='cotizando' ? 'Generar orden de compra' : (['comprada','en_camino','demorado','parcial'].includes(e) ? 'Guardar' : 'Cerrar');
   $('sol-left').innerHTML = '<button class="btn" id="sol-cancel">Cancelar</button>'+(s && e==='pendiente' ? '<button class="btn" id="sol-rech" style="color:var(--danger)">Rechazar</button>' : '');
   $('sol-cancel').onclick = () => closeOverlay('sol-overlay'); const rb = $('sol-rech'); if(rb) rb.onclick = () => { const m = $('so-mot').value.trim(); if(m.length<4) return showToast('Escribí el motivo del rechazo.'); s.rechazada = { motivo:m, fecha:TODAY }; closeOverlay('sol-overlay'); showToast(solLabel(s.num)+' rechazada. El jefe del sector ve el motivo.'); rerender(); };
   openOverlay('sol-overlay'); }
@@ -3123,15 +3197,78 @@ $('sol-save').addEventListener('click', () => { const s = solEdit;
   if(e==='cotizando'){ const pr = parseMoney($('so-precio').value); if(pr<=0) return showToast('Completá el precio.'); const num = Math.max.apply(null, state.ordenesCompra.map(o => o.numero))+1;
     const o = { id:'oc-s'+(state.seq++), numero:num, proveedorId:$('so-prov').value, fecha:TODAY, descripcion:s.items[0].desc+' ('+solLabel(s.num)+')', monto:pr, estado:'pendiente' }; state.ordenesCompra.push(o); s.ocId = o.id;
     closeOverlay('sol-overlay'); showToast('Orden '+ocNumeroLabel(num)+' generada para '+proveedorNombre(o.proveedorId)+'. Queda pendiente de aprobación.'); return rerender(); }
+  const mk = $('so-marca'); if(mk && (mk.value||'')!==(s.marca||'')){ s.marca = mk.value||null; closeOverlay('sol-overlay'); showToast(solLabel(s.num)+' quedó '+SOL_EST[solEstado(s)].toLowerCase()+'.'); return rerender(); }
   closeOverlay('sol-overlay'); });
-mkOverlay('rec-overlay', '<h3>Registrar recepción</h3><div class="sub">Lo que llegó de una orden de compra, con el remito.</div><div class="field"><label for="re-oc">Orden de compra</label><select id="re-oc"></select></div><div class="crew-fields"><div class="field"><label for="re-rem">Remito</label><input id="re-rem" maxlength="24" placeholder="R-0001-00000000"></div><div class="field"><label for="re-tot">¿Llegó todo?</label><select id="re-tot"><option value="1">Sí, todo</option><option value="0">Parcial</option></select></div></div><div class="crew-fields"><div class="field"><label for="re-res">Resultado</label><select id="re-res"><option>Conforme</option><option>Con diferencias</option></select></div><div class="field"><label for="re-nota">Nota</label><input id="re-nota" maxlength="80" placeholder="Opcional"></div></div><div class="modal-actions"><button class="btn" id="re-cancel">Cancelar</button><button class="btn primary" id="re-save">Registrar</button></div>', 520);
+// Recepción por ítem: lo completo queda bloqueado y no se pasa de lo que falta. Depósito registra lo que llega y Compras da el visto final.
+const recSolDe = ocId => state.solicitudes.find(s => s.ocId===ocId && !s.anulada) || null;
+const recVig = r => !r.anulada;
+function recCant(ocId, pend){ const s = recSolDe(ocId), P = s ? +s.items[0].cant : null; let t = 0;
+  state.recepciones.filter(r => r.ocId===ocId && recVig(r) && !!r.porConfirmar===!!pend).forEach(r => { t += r.cant!=null ? +r.cant : (r.total && P ? P : 0); }); return t; }
+mkOverlay('rec-overlay', '<h3>Registrar recepción</h3><div class="sub" id="re-sub">Lo que llegó de una orden de compra, con el remito.</div>'+
+  '<div class="crew-fields"><div class="field"><label for="re-oc">Orden de compra</label><select id="re-oc"></select></div><div class="field"><label for="re-quien">Registra</label><select id="re-quien"><option value="compras">Compras</option><option value="deposito">Depósito</option></select></div></div>'+
+  '<div class="crew-fields"><div class="field"><label for="re-rem">Remito</label><input type="text" id="re-rem" maxlength="24" placeholder="R-0001-00000000"></div><div class="field"><label for="re-fecha">Fecha en que llegó</label><input type="date" id="re-fecha"></div></div>'+
+  '<div class="day-wrap" style="margin-bottom:10px"><table class="day-table re-items"><thead><tr><th>Ítem</th><th class="num">Pedido</th><th class="num">Ya recibido</th><th class="num">Falta</th><th class="num">Llegó ahora</th></tr></thead><tbody id="re-items"></tbody></table></div>'+
+  '<label class="re-chk"><input type="checkbox" id="re-difs"> ⚠ Vino con diferencias (dañado, equivocado o de más)</label><label class="re-chk" id="re-cierra-l"><input type="checkbox" id="re-cierra"> Dar la orden por completa: lo que falta no va a llegar</label>'+
+  '<div class="field" style="margin-top:8px"><label for="re-nota">Observaciones</label><input type="text" id="re-nota" maxlength="120" placeholder="Obligatorio si hubo diferencias o si se da por completa"></div><div class="re-resumen" id="re-resumen"></div>'+
+  '<div class="modal-actions"><button class="btn" id="re-cancel">Cancelar</button><button class="btn primary" id="re-save">Guardar recepción</button></div>', 600);
+let reFila = null;
+function reCargarItems(){ const o = ocById($('re-oc').value), s = o ? recSolDe(o.id) : null; $('re-difs').checked = false; $('re-cierra').checked = false;
+  if(!s){ reFila = { pedido:null, ya:0, pend:0 }; $('re-items').innerHTML = '<tr class="day-row"><td>'+esc(o ? o.descripcion : '—')+'</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr>'; $('re-cierra-l').lastChild.nodeValue = ' Llegó todo: la orden queda recibida'; return reResumen(); }
+  const it = s.items[0], ya = recCant(o.id), pend = recCant(o.id, true); reFila = { pedido:+it.cant, ya: ya+pend, pend, um:it.um.toLowerCase(), desc:it.desc };
+  const falta = Math.max(0, reFila.pedido - reFila.ya); $('re-cierra-l').lastChild.nodeValue = ' Dar la orden por completa: lo que falta no va a llegar';
+  $('re-items').innerHTML = '<tr class="day-row'+(falta?'':' completo')+'"><td>'+esc(it.desc)+' <span class="fm-hint">'+esc(reFila.um)+'</span></td><td class="num">'+fmtInt(reFila.pedido)+'</td><td class="num">'+fmtInt(reFila.ya)+(pend?'<span class="ct-sub">'+fmtInt(pend)+' por confirmar</span>':'')+'</td><td class="num">'+(falta?'<b>'+fmtInt(falta)+'</b>':'✔')+'</td><td class="num"><input id="re-cant" class="re-cant" inputmode="numeric" value="'+(falta||0)+'"'+(falta?'':' disabled')+' aria-label="Cantidad que llegó ahora"></td></tr>';
+  reResumen(); }
+function reResumen(){ const f = reFila; if(!f) return; const box = $('re-resumen'), dep = $('re-quien').value==='deposito';
+  $('re-cierra-l').hidden = dep; if(dep) $('re-cierra').checked = false;
+  if(f.pedido==null){ $('re-cierra').disabled = false; box.innerHTML = $('re-cierra').checked ? '✔ La orden queda recibida.' : '📦 Queda con recepción parcial.'; return; }
+  const inp = $('re-cant'), difs = $('re-difs').checked, falta = Math.max(0, f.pedido - f.ya);
+  inp.disabled = !falta && !difs; if(inp.disabled) inp.value = '0'; inp.closest('tr').classList.toggle('completo', inp.disabled);
+  const raw = inp.value.trim().replace(/\./g,''), n = /^\d+$/.test(raw) ? +raw : NaN;
+  inp.classList.toggle('mal', isNaN(n) || (!difs && n > falta));
+  const queda = !isNaN(n) && f.ya + n < f.pedido; $('re-cierra').disabled = !queda || dep; if(!queda) $('re-cierra').checked = false;
+  if(isNaN(n)){ box.innerHTML = '<span style="color:var(--danger)">La cantidad tiene que ser un número.</span>'; return; }
+  box.innerHTML = (dep ? '⏳ Queda <b>por confirmar</b> hasta que Compras le dé el visto final. ' : '')+(!queda || $('re-cierra').checked ? '✔ Con esto la orden queda <b>recibida completa</b>.'+(queda?' Lo que falta no va a llegar.':'') : '📦 Queda <b>parcial</b>: falta '+fmtInt(f.pedido-f.ya-n)+' '+esc(f.um)+'.')+
+    (n > falta ? ' <span style="color:var(--danger)">⚠ Es más de lo que falta.'+(difs?'':' Si de verdad llegó de más, tildá "Vino con diferencias".')+'</span>' : ''); }
+['re-oc'].forEach(id => $(id).addEventListener('change', reCargarItems));
+['re-quien','re-difs','re-cierra'].forEach(id => $(id).addEventListener('change', reResumen));
+$('re-items').addEventListener('input', reResumen);
 $('rec-new').addEventListener('click', () => { const ocs = state.ordenesCompra.filter(o => (o.estado==='aprobada'||o.estado==='pendiente') && !recsDe(o.id).some(r => r.total)).sort((a,b) => b.numero-a.numero);
   if(!ocs.length) return showToast('No hay órdenes de compra esperando mercadería.');
-  $('re-oc').innerHTML = ocs.map(o => '<option value="'+o.id+'">'+ocNumeroLabel(o.numero)+' · '+esc(proveedorNombre(o.proveedorId))+' · '+esc(o.descripcion)+'</option>').join(''); $('re-rem').value = ''; $('re-nota').value = ''; openOverlay('rec-overlay'); });
+  $('re-oc').innerHTML = ocs.map(o => '<option value="'+o.id+'">'+ocNumeroLabel(o.numero)+' · '+esc(proveedorNombre(o.proveedorId))+' · '+esc(o.descripcion)+'</option>').join('');
+  $('re-rem').value = ''; $('re-nota').value = ''; $('re-fecha').value = TODAY; $('re-fecha').max = TODAY; reCargarItems(); openOverlay('rec-overlay'); });
 $('re-cancel').addEventListener('click', () => closeOverlay('rec-overlay'));
-$('re-save').addEventListener('click', () => { const rem = $('re-rem').value.trim(); if(!rem) return showToast('Completá el número de remito.'); const total = $('re-tot').value==='1'; const o = ocById($('re-oc').value);
-  const n = state.recepciones.length+1; state.recepciones.push({ id:'rcp-n'+n, num:n, fecha:TODAY, ocId:o.id, remito:rem, total, resultado: total ? $('re-res').value : 'Parcial', nota:$('re-nota').value.trim() }); if(total) o.estado = 'recibida';
-  closeOverlay('rec-overlay'); showToast('Recepción registrada para '+ocNumeroLabel(o.numero)+'. '+(total?'La solicitud pasa a Entregada.':'Queda como recibida parcial.')); rerender(); });
+$('re-save').addEventListener('click', () => { const rem = $('re-rem').value.trim(); if(!rem) return showToast('Completá el número de remito.');
+  const fe = $('re-fecha').value || TODAY; if(fe > TODAY) return showToast('La fecha en que llegó no puede ser posterior a hoy.');
+  const o = ocById($('re-oc').value), f = reFila, dep = $('re-quien').value==='deposito', difs = $('re-difs').checked, cierra = $('re-cierra').checked, nota = $('re-nota').value.trim();
+  let cant = null; if(f.pedido!=null){ const raw = $('re-cant').value.trim().replace(/\./g,''); if(!/^\d+$/.test(raw)) return showToast('Revisá la cantidad: tiene que ser un número.'); cant = +raw;
+    const falta = Math.max(0, f.pedido - f.ya); if(!difs && cant > falta) return showToast('Falta recibir '+fmtInt(falta)+' y pusiste '+fmtInt(cant)+'. Si llegó de más, tildá "Vino con diferencias".');
+    if(!cant && !cierra) return showToast('Poné cuánto llegó.'); if(cierra && !nota) return showToast('Contá en Observaciones por qué no va a llegar lo que falta.'); }
+  if(difs && !nota) return showToast('Contá en Observaciones cuáles fueron las diferencias.');
+  const total = f.pedido==null ? cierra : (cierra || recCant(o.id) + cant >= f.pedido);
+  const n = state.recepciones.length+1; state.recepciones.push({ id:'rcp-n'+n, num:n, fecha:fe, ocId:o.id, remito:rem, cant, total: dep ? false : total, cierra, resultado: difs ? 'Con diferencias' : (total ? 'Conforme' : 'Parcial'), nota, porConfirmar:dep, quien: dep ? 'S. Ibáñez (Depósito)' : 'Usuario demo (Compras)' });
+  if(total && !dep) o.estado = 'recibida';
+  closeOverlay('rec-overlay'); showToast(dep ? 'Recepción enviada a Compras: queda ⏳ por confirmar hasta el visto final.' : 'Recepción registrada para '+ocNumeroLabel(o.numero)+'. '+(total?'La solicitud pasa a Entregada.':'Queda como recibida parcial.')); rerender(); });
+// Visto final de Compras (o anulación con motivo)
+mkOverlay('rv-overlay', '<h3 id="rv-title">Recepción por confirmar</h3><div class="sub" id="rv-sub"></div><div id="rv-det" class="seg-line"></div><div class="field"><label for="rv-mot">Motivo (solo si la anulás)</label><input type="text" id="rv-mot" maxlength="100" placeholder="Ej: contaron mal, la cargan de nuevo"></div><div class="modal-actions"><div class="left"><button class="btn" id="rv-cancel">Cancelar</button><button class="btn" id="rv-anular" style="color:var(--danger)">Anular</button></div><button class="btn primary" id="rv-ok">✔ Dar el visto final</button></div>', 520);
+let rvEdit = null;
+function abrirVisto(id){ const r = rvEdit = state.recepciones.find(x => x.id===id); if(!r) return; const o = ocById(r.ocId), s = recSolDe(r.ocId);
+  $('rv-title').textContent = 'Recepción '+String(r.num).padStart(4,'0')+' · por confirmar'; $('rv-sub').textContent = 'La registró '+r.quien+' el '+fmtDate(r.fecha)+'. Todavía no cuenta como recibida.';
+  $('rv-det').innerHTML = '<b>'+(o?ocNumeroLabel(o.numero)+' · '+esc(proveedorNombre(o.proveedorId)):'—')+'</b><br>Remito '+esc(r.remito)+' · llegó '+(r.cant!=null ? fmtInt(r.cant)+' '+esc(s?s.items[0].um.toLowerCase():'')+(s?' de '+fmtInt(s.items[0].cant)+' pedidos':'') : 'sin cantidades')+(r.nota?'<br><i>'+esc(r.nota)+'</i>':'');
+  $('rv-mot').value = ''; openOverlay('rv-overlay'); }
+$('rv-cancel').addEventListener('click', () => closeOverlay('rv-overlay'));
+$('rv-anular').addEventListener('click', () => { const m = $('rv-mot').value.trim(); if(m.length<4) return showToast('Escribí el motivo de la anulación.'); rvEdit.anulada = { motivo:m, fecha:TODAY }; closeOverlay('rv-overlay'); showToast('Recepción anulada. Depósito ve el motivo y la carga de nuevo.'); rerender(); });
+$('rv-ok').addEventListener('click', () => { const r = rvEdit, o = ocById(r.ocId), s = recSolDe(r.ocId); r.porConfirmar = false; r.visto = 'Usuario demo (Compras)';
+  const total = s ? (r.cierra || recCant(r.ocId) >= +s.items[0].cant) : !!r.cierra; r.total = total; if(r.resultado!=='Con diferencias') r.resultado = total ? 'Conforme' : 'Parcial'; if(total && o) o.estado = 'recibida';
+  closeOverlay('rv-overlay'); showToast('Visto final dado. '+(total ? 'La orden quedó recibida.' : 'Cuenta como recepción parcial.')); rerender(); });
+function renderRecepciones(){ const L = state.recepciones.slice().sort((a,b) => b.num-a.num);
+  const np = L.filter(r => r.porConfirmar && recVig(r)).length; const av = $('rec-aviso'); if(av){ av.hidden = !np; av.innerHTML = '⏳ <b>'+np+' recepción'+(np===1?'':'es')+' de Depósito</b> esperando el visto final de Compras. Tocalas para confirmarlas.'; }
+  $('rec-body').innerHTML = L.length ? L.map(r => { const o = ocById(r.ocId); const fac = state.facturas.find(f => f.ocId===r.ocId && f.estado!=='anulada'); const s = recSolDe(r.ocId);
+    const est = r.anulada ? '<span class="oc-badge anulada" title="'+esc(r.anulada.motivo)+'">Anulada</span>' : r.porConfirmar ? '<span class="oc-badge pendiente">⏳ Por confirmar</span>' : '<span class="oc-badge '+(r.resultado==='Conforme'?'recibida':r.resultado==='Parcial'?'parcial':'pendiente')+'">'+esc(r.resultado)+'</span>';
+    return '<tr class="day-row'+(r.porConfirmar&&recVig(r)?' rec-pend':'')+(r.anulada?' rec-anul':'')+'" data-rid="'+r.id+'"><td class="num">'+String(r.num).padStart(4,'0')+'</td><td class="num">'+fmtDate(r.fecha)+'</td><td class="day-route">'+esc(o?proveedorNombre(o.proveedorId):'—')+'</td><td class="num">'+(o?ocNumeroLabel(o.numero):'—')+'</td><td class="num">'+esc(r.remito)+'</td><td>'+(r.cant!=null && s ? fmtInt(r.cant)+' de '+fmtInt(s.items[0].cant)+' '+esc(s.items[0].um.toLowerCase()) : (r.total?'Todo':'Parcial'))+(r.nota?'<div style="font-size:11.5px;color:var(--muted)">'+esc(r.nota)+'</div>':'')+(r.quien?'<div style="font-size:11.5px;color:var(--muted)">'+esc(r.quien)+'</div>':'')+'</td><td>'+est+'</td><td>'+(fac?esc(fac.numero):'<span style="color:var(--danger)">Sin factura</span>')+'</td></tr>'; }).join('')
+    : '<tr class="day-row empty"><td colspan="8">Todavía no hay recepciones.</td></tr>'; }
+$('rec-body').addEventListener('click', ev => { const tr = ev.target.closest('tr[data-rid]'); if(!tr) return; const r = state.recepciones.find(x => x.id===tr.dataset.rid); if(r && r.porConfirmar && recVig(r)) abrirVisto(r.id); });
+$('csec-rec').querySelector('.day-wrap').insertAdjacentHTML('beforebegin', '<div class="ct-aviso" id="rec-aviso" hidden></div>');
+$('csec-rec').querySelector('.legend .item').textContent = 'Cuando llega la mercadería se registra el remito y cuánto llegó de cada ítem: lo que ya se recibió queda bloqueado y no se puede cargar más de lo que falta (salvo que se marque "Vino con diferencias"). Si la carga Depósito, queda por confirmar hasta que Compras le da el visto final.';
 
 // Artículos: quién vende cada uno
 function renderArticulos(){
@@ -3600,11 +3737,319 @@ const DFC = {}; (function(){ const R = rng(20261221); COM.meses.forEach(m => { D
   GUIAS.calidad.push(['Avisos al responsable','Cada acción de mejora le avisa por mail al responsable y le recuerda antes del vencimiento.',()=>switchView('ncpac')]);
 })();
 
+// =====================================================================
+// Agregado dic-2026: lo nuevo del sistema real, con datos ficticios.
+// Stock de sucursales (planilla con movimientos con signo, stock actual,
+// autosuma, reposición y envíos); solicitudes En camino / Demorado;
+// recepción por ítem con visto final de Compras; proveedores con varios
+// emails; Calidad: reclamos a proveedores y análisis; SGC · Dirección
+// (ISO 9001); centros de costo de flota; resumen semanal de las fiestas.
+// =====================================================================
+const R3 = rng(20261227);
+function seedDic(){
+  // Una recepción cargada por Depósito, esperando el visto final de Compras
+  if(ocById('oc23')) state.recepciones.push({ id:'rcp-dep1', num:state.recepciones.length+1, fecha:offsetDate(-1), ocId:'oc23', remito:'R-0004-00012290', cant:30, total:false, resultado:'Conforme', nota:'', porConfirmar:true, quien:'S. Ibáñez (Depósito)' });
+  state.recepciones.forEach(r => { if(r.ocId==='oc24' && !r.total) r.cant = 5000; });
+  // Compras marcó una solicitud En camino y otra Demorado
+  state.solicitudes.forEach(s => { if(s.ocId==='oc16') s.marca = 'en_camino'; if(s.ocId==='oc17') s.marca = 'demorado'; });
+  // Proveedores con más de un email
+  const p = state.proveedores.find(x => x.id==='p4'); if(p) p.email = 'ventas@combustibles.ejemplo.com.ar;cobranzas@combustibles.ejemplo.com.ar';
+}
+
+// ---------------- Proveedores: uno o más emails separados con ";" ----------------
+function parseEmails(txt){ const lista = [], malos = [];
+  String(txt||'').split(/[;,\s]+/).forEach(x => { if(!x) return; if(!/^[^@\s;,<>\/]+@[^@\s;,<>\/]+\.[^@\s;,<>\/.]+$/.test(x)) malos.push(x); if(!lista.some(y => y.toLowerCase()===x.toLowerCase())) lista.push(x); });
+  return { texto: lista.join(';'), malos }; }
+(function(){ const i = $('pm-email'); i.maxLength = 500; i.setAttribute('inputmode','email'); i.setAttribute('autocapitalize','off'); i.spellcheck = false; i.placeholder = 'ventas@proveedor.com;pagos@proveedor.com';
+  const l = document.querySelector('label[for="pm-email"]'); if(l) l.textContent = 'Email (si hay más de uno, separados con ;)';
+  i.addEventListener('change', () => { i.value = parseEmails(i.value).texto; });
+  $('proveedor-overlay').addEventListener('click', ev => { if(!ev.target.closest('#pm-save')) return; const r = parseEmails(i.value); i.value = r.texto;
+    if(r.malos.length){ ev.stopPropagation(); showToast('Revisá el email: "'+r.malos.join('", "')+'" no es válido. Si hay más de uno, separalos con ; y sin espacios.'); i.focus(); } }, true); })();
+
+// ---------------- Centros de costo de flota: Móviles (general) y Particular ----------------
+(function(){ const s = $('fm-movil'); if(s) s.insertAdjacentHTML('beforeend', '<option>Móviles (general)</option><option>Particular</option>');
+  const l = document.querySelector('label[for="fm-movil"]'); if(l) l.title = 'Para gastos de flota que no son de un móvil con número: Móviles (general) o Particular'; })();
+
+// ---------------- Resumen semanal: diseño de las fiestas ----------------
+const rsFiesta = f => { const md = f.slice(5); return (md>='12-18' && md<='12-25') ? { ico:'🎄', t:'¡Feliz Navidad para todo el equipo!' } : (md>='12-26' || md<='01-02') ? { ico:'🥂', t:'¡Feliz Año Nuevo para todo el equipo!' } : null; };
+(function(){ const sub = $('rs-overlay').querySelector('.sub'); sub.insertAdjacentHTML('beforeend', ' En las semanas de Navidad y Año Nuevo sale con <b>diseño de fiestas</b> y se adelanta al <b>24 y al 31 de diciembre</b>.');
+  $('rs-ver').addEventListener('click', () => { const f = rsFiesta(TODAY), m = $('rs-vista').querySelector('.rs-mail'); if(!f || !m) return; m.classList.add('fiestas'); m.querySelector('.rs-mail-h').insertAdjacentHTML('afterend', '<div class="rs-saludo">'+f.ico+' '+esc(f.t)+'</div>'); }); })();
+
+// ---------------- Logística › Stock de sucursales ----------------
+const STK_SUCS = D.sucursales.filter(s => !/^Depósito/.test(s.label)).map(s => s.label);
+const STK_PRODS = [['B20A','Bidón 20 L',16],['B12V','Bidón 12 L',6],['SB1500','Sifón 1,5 L',10],['S1500x6','Soda pack x6',4],['A2000x6','Agua 2 L pack x6',5],['DAN','Dispenser',0.25],['H5','Hielo 5 kg',3]];
+const STK_TIPOS = [{ n:'Remito de descarga', s:'+', ref:'Nº de remito o envío' },{ n:'Venta del día', s:'-' },{ n:'Factura', s:'-', ref:'Nº de factura' },{ n:'Revendedor', s:'-', ref:'Nombre del revendedor' },{ n:'Devolución a planta', s:'-' },{ n:'Ajuste de inventario', s:'±', ref:'Motivo del ajuste' }];
+const STK_VENTA = ['Venta del día','Factura','Revendedor'];
+const STK_CARGA = { 'Local Centro':'A. Moreno', 'Local Costanera':'J. Quiroga', 'Punto Oeste':'R. Luna', 'Local Terminal':'V. Molina' };
+const SK = { movs:[], envios:[], suc:'', mes:TODAY.slice(0,7), vista:'planilla', abajo:'', repDias:3, repMan:{}, repSuc:'', repFiltro:'reponer', sel:{}, arr:null, edit:null, envEdit:null, ptr:'mouse' };
+(function(){ let n = 0; const add = (suc, fecha, tipo, ref, q, quien) => SK.movs.push({ id:'sk'+(++n), suc, fecha, tipo, ref:ref||'', q, quien:quien||STK_CARGA[suc], obs:'' });
+  let env = 1040;
+  STK_SUCS.forEach((s, si) => { const fx = [1.25, 0.95, 0.6, 0.85][si] || 1;
+    const q0 = {}; STK_PRODS.forEach(p => { q0[p[0]] = Math.max(2, Math.round(p[2]*fx*5)); }); add(s, offsetDate(-40), 'Ajuste de inventario', 'Inventario inicial', q0, 'M. Paredes');
+    for(let d=-39; d<=0; d++){ const f = offsetDate(d), wd = pyWeekday(parseDate(f));
+      if((d + si) % 3 === 0 && d < 0){ const q = {}; STK_PRODS.forEach(p => { const v = Math.round(p[2]*fx*2.6*(0.8+R3()*0.4)); if(v>0) q[p[0]] = v; }); add(s, f, 'Remito de descarga', 'Envío Nº '+(env++), q, 'Chofer · '+D.drivers[(si+d+40)%6]); }
+      if(wd===6 || (d===0 && si%2)) continue;
+      const q = {}; STK_PRODS.forEach(p => { const v = Math.round(p[2]*fx*(0.55+R3()*0.8)); if(v>0) q[p[0]] = -v; }); add(s, f, 'Venta del día', '', q);
+      if(R3()<0.18) add(s, f, 'Revendedor', pick2(['Kiosco La Esquina','Almacén Don Tito','Despensa El Faro']), { B20A:-Math.round(4+R3()*8), SB1500:-Math.round(2+R3()*6) });
+      if(R3()<0.12) add(s, f, 'Factura', 'FC A 0003-'+String(10450+Math.floor(R3()*900)).padStart(8,'0'), { B20A:-Math.round(6+R3()*14), DAN:-1 });
+    } });
+  // un ajuste corregido y uno anulado, para mostrar que nada se borra
+  const aj = SK.movs.find(m => m.suc===STK_SUCS[0] && m.tipo==='Venta del día' && m.fecha===offsetDate(-6)); if(aj){ aj.mod = 1; aj.obs = 'Se corrigió el bidón 20 L: se habían cargado 2 de más'; }
+  add(STK_SUCS[1], offsetDate(-3), 'Factura', 'FC A 0003-00010999', { B20A:-12 }); SK.movs[SK.movs.length-1].anulado = 'Factura cargada dos veces';
+  SK.envios.push({ id:'se1', num:env++, fecha:offsetDate(-1), suc:STK_SUCS[2], q:{ B20A:40, SB1500:24, H5:12 }, estado:'enviado' });
+  SK.envios.push({ id:'se2', num:env++, fecha:offsetDate(-5), suc:STK_SUCS[3], q:{ B20A:30, B12V:12, SB1500:20 }, estado:'recibido', recibido:{ B20A:30, B12V:12, SB1500:18 }, recObs:'Llegaron 2 sifones rotos', recPor:STK_CARGA[STK_SUCS[3]] });
+})();
+const stkAyer = offsetDate(-1);
+const stkAbierto = f => f===TODAY || (f===stkAyer && new Date().getHours() < 10);
+const stkTipo = n => STK_TIPOS.find(t => t.n===n) || {};
+const stkDesc = c => (STK_PRODS.find(p => p[0]===c) || [c, c])[1];
+const stkCel = (v, extra) => { v = Number(v||0); return '<td class="num'+(v<0?' neg':'')+'"'+(extra||'')+'>'+(v ? fmtInt(v) : '')+'</td>'; };
+function stkSaldo(suc){ const o = {}; SK.movs.forEach(m => { if(m.suc!==suc || m.anulado) return; Object.keys(m.q).forEach(k => { o[k] = (o[k]||0) + m.q[k]; }); }); return o; }
+function stkUltima(suc){ return SK.movs.filter(m => m.suc===suc && !m.anulado).reduce((a,m) => m.fecha>a ? m.fecha : a, ''); }
+mkView('stock', '<div class="toolbar"><div style="font-size:12.5px; color:var(--ink-2);">Stock de cada sucursal, igual que la planilla: <b>+</b> entra, <b style="color:var(--danger)">−</b> sale. Las sucursales lo cargan desde el fichaje y cada día queda cerrado a las 10 h del siguiente.</div></div>'+
+  '<div class="stk-hoy" id="stk-hoy"></div>'+
+  '<div class="compras-section-head"><h3 id="stk-titulo">Stock general</h3><div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;"><button class="btn" id="stk-repo-btn" title="Qué hay que mandarle a cada sucursal y los envíos">🚚 Reposición</button><button class="btn" id="stk-csv">⬇ CSV</button></div></div>'+
+  '<div class="stk-fbar" id="stk-fbar"><label>Sucursal <select id="stk-f-suc" class="scope-select"></select></label><label id="stk-f-mes-l">Mes <input type="month" id="stk-f-mes" class="scope-select"></label></div>'+
+  '<div class="day-wrap stk-wrap" id="stk-wrap"><table class="day-table stk-table" id="stk-tabla"></table></div>'+
+  '<div class="stk-carga-pie" id="stk-carga-pie" hidden><input type="text" id="stk-n-obs" maxlength="200" placeholder="Observaciones (opcional)" aria-label="Observaciones"><input type="text" id="stk-n-motivo" maxlength="200" placeholder="🔒 Día cerrado: contá el motivo" aria-label="Motivo" hidden><button class="btn primary edit-action" id="stk-n-guardar">Guardar movimiento</button></div>'+
+  '<div id="stk-repo" hidden></div><div class="stk-suma" id="stk-suma" hidden></div>'+
+  '<div class="stk-nota" id="stk-nota"></div>');
+function stkRender(){
+  const repo = SK.vista==='repo';
+  $('stk-repo-btn').textContent = repo ? '📋 Planilla' : '🚚 Reposición';
+  [['stk-fbar',!repo],['stk-wrap',!repo],['stk-csv',!repo]].forEach(x => { $(x[0]).style.display = x[1] ? '' : 'none'; }); $('stk-nota').style.display = repo ? 'none' : ''; $('stk-repo').hidden = !repo;
+  if(repo){ $('stk-carga-pie').hidden = true; $('stk-suma').hidden = true; return stkRepo(); }
+  const cargaron = STK_SUCS.filter(s => SK.movs.some(m => m.suc===s && m.fecha===TODAY && !m.anulado));
+  $('stk-hoy').innerHTML = '<span class="stk-hoy-t">Hoy '+fmtShort(TODAY)+':</span> '+STK_SUCS.map(s => '<span class="stk-chip '+(cargaron.includes(s)?'ok':'falta')+'" title="'+(cargaron.includes(s)?'Ya cargó hoy':'Todavía no cargó hoy')+'">'+(cargaron.includes(s)?'✓ ':'· ')+esc(s)+'</span>').join('');
+  $('stk-f-suc').innerHTML = '<option value="">Todas · stock general</option>'+STK_SUCS.map(s => '<option'+(s===SK.suc?' selected':'')+'>'+esc(s)+'</option>').join('');
+  $('stk-f-mes').value = SK.mes; $('stk-f-mes').max = TODAY.slice(0,7); $('stk-f-mes-l').style.display = SK.suc ? '' : 'none';
+  $('stk-nota').innerHTML = SK.suc ? 'El <b>STOCK ACTUAL</b> es la suma de todos los movimientos de la sucursal (no solo del mes). <b>Σ Autosuma:</b> clic en una cantidad o arrastrá por la columna para sumar; Ctrl+clic suma celdas sueltas y Esc limpia (en el celular, tocando). Clic en la fecha o la mercadería para ver o anular el movimiento. ✎ = tiene correcciones · 🔒 = día cerrado. Nada se borra: se anula con motivo.'
+    : 'Stock actual de cada sucursal (la suma de todos sus movimientos). Tocá una sucursal para abrir su planilla. Cada empleado carga el de su local: la sucursal sale sola del local asignado en su ficha.';
+  if(SK.suc) stkPlanilla(); else stkGeneral();
+}
+function stkGeneral(){ const P = STK_PRODS.map(p => p[0]), tot = {};
+  $('stk-titulo').innerHTML = 'Stock general <span class="prov-count">· '+STK_SUCS.length+' sucursales</span>'; $('stk-carga-pie').hidden = true; SK.sel = {}; stkSuma();
+  const head = '<tr><th class="sticky">Sucursal</th>'+P.map(p => '<th class="num" title="'+esc(stkDesc(p))+'">'+esc(p)+'</th>').join('')+'<th>Último movimiento</th></tr>';
+  const body = STK_SUCS.map(s => { const c = stkSaldo(s); P.forEach(p => { tot[p] = (tot[p]||0) + (c[p]||0); }); return '<tr class="day-row stk-gen" data-suc="'+esc(s)+'"><td class="sticky">'+esc(s)+'</td>'+P.map(p => stkCel(c[p])).join('')+'<td class="stk-quien">'+fmtDate(stkUltima(s))+'</td></tr>'; }).join('');
+  $('stk-tabla').innerHTML = '<thead>'+head+'</thead><tbody>'+body+'</tbody><tfoot><tr class="stk-tot"><td class="sticky">TOTALES</td>'+P.map(p => stkCel(tot[p])).join('')+'<td></td></tr></tfoot>'; }
+function stkPlanilla(){ const P = STK_PRODS.map(p => p[0]), saldo = stkSaldo(SK.suc);
+  const l = SK.movs.filter(m => m.suc===SK.suc && m.fecha.slice(0,7)===SK.mes).sort((a,b) => a.fecha===b.fecha ? (a.id<b.id?-1:1) : (a.fecha<b.fecha?-1:1));
+  $('stk-titulo').innerHTML = esc(SK.suc)+' <span class="prov-count">'+(l.length ? '· '+l.length+' movimientos en el mes' : '')+'</span>';
+  const actual = '<tr class="stk-actual"><td class="sticky"></td><td class="sticky2">STOCK ACTUAL</td>'+P.map(p => stkCel(saldo[p])).join('')+'<td colspan="2"></td></tr>';
+  const head = '<tr><th class="sticky">Día/mes</th><th class="sticky2">Mercadería</th>'+P.map(p => '<th class="num" title="'+esc(stkDesc(p))+'">'+esc(p)+'</th>').join('')+'<th>Cargó</th><th></th></tr>';
+  const body = l.map(m => '<tr class="day-row'+(m.anulado?' anulada':'')+'" data-mid="'+m.id+'"><td class="sticky">'+fmtShort(m.fecha)+'</td><td class="sticky2">'+(m.ref ? esc(m.ref)+'<span class="stk-tipo">'+esc(m.tipo)+'</span>' : esc(m.tipo))+(m.obs?' <span title="'+esc(m.obs)+'">💬</span>':'')+'</td>'+
+    P.map(p => { const k = m.id+'|'+p; return m.q[p] && !m.anulado ? stkCel(m.q[p], ' data-sel="'+k+'"') : stkCel(m.anulado ? m.q[p] : 0); }).join('')+'<td class="stk-quien">'+esc(m.quien)+'</td><td class="stk-marcas">'+(m.anulado?'<span class="stk-tag anul" title="'+esc('Anulado: '+m.anulado)+'">Anulado</span>':'')+(m.mod && !m.anulado?'<span class="stk-tag mod" title="Tiene correcciones">✎ '+m.mod+'</span>':'')+(stkAbierto(m.fecha)?'':'<span title="Día cerrado">🔒</span>')+'</td></tr>').join('');
+  const nueva = SK.mes===TODAY.slice(0,7) ? '<tr class="stk-nueva"><td class="sticky"><input type="date" id="stk-n-fecha" max="'+TODAY+'" value="'+TODAY+'" aria-label="Fecha"></td><td class="sticky2"><select id="stk-n-tipo" aria-label="Mercadería">'+STK_TIPOS.map(t => '<option>'+esc(t.n)+'</option>').join('')+'</select><input type="text" id="stk-n-ref" maxlength="60" aria-label="Referencia"></td>'+P.map(p => '<td><input class="stk-q" type="text" inputmode="numeric" data-prod="'+p+'" aria-label="'+esc(stkDesc(p))+'"></td>').join('')+'<td colspan="2"></td></tr>' : '';
+  const tot = {}; l.filter(m => !m.anulado).forEach(m => Object.keys(m.q).forEach(k => { tot[k] = (tot[k]||0) + m.q[k]; }));
+  $('stk-tabla').innerHTML = '<thead>'+actual+head+'</thead><tbody>'+(body || '<tr><td colspan="'+(P.length+4)+'" class="stk-vacio">No hay movimientos en este mes.</td></tr>')+nueva+'</tbody>'+(l.length ? '<tfoot><tr class="stk-tot"><td class="sticky"></td><td class="sticky2">Movimiento del mes</td>'+P.map(p => stkCel(tot[p])).join('')+'<td colspan="2"></td></tr></tfoot>' : '');
+  $('stk-carga-pie').hidden = !nueva; if(nueva) stkTipoNuevo(); stkSuma();
+  const clave = SK.suc+'|'+SK.mes; if(SK.abajo!==clave){ SK.abajo = clave; const w = $('stk-wrap'); w.scrollTop = w.scrollHeight; } }
+function stkTipoNuevo(){ const t = stkTipo($('stk-n-tipo').value); $('stk-n-ref').placeholder = (t.ref || 'Referencia (opcional)')+(t.ref?' *':''); $('stk-n-tipo').title = t.s==='+' ? 'Entra: se suma al stock' : t.s==='-' ? 'Sale: cargá los números en positivo, se guardan en negativo' : 'Con signo: negativo lo que sale, positivo lo que entra';
+  document.querySelectorAll('#stk-tabla .stk-q').forEach(i => { i.placeholder = t.s==='±' ? '±' : t.s==='-' ? '−' : '+'; }); $('stk-n-motivo').hidden = stkAbierto($('stk-n-fecha').value); }
+function stkSuma(){ const b = $('stk-suma'), por = {}; let n = 0;
+  Object.keys(SK.sel).forEach(k => { const i = k.lastIndexOf('|'), m = SK.movs.find(x => x.id===k.slice(0,i)), p = k.slice(i+1); if(!m){ delete SK.sel[k]; return; } por[p] = por[p] || { s:0, n:0 }; por[p].s += m.q[p]||0; por[p].n++; n++; });
+  b.hidden = !n; b.innerHTML = n ? '<b>Σ</b> '+Object.keys(por).map(p => '<span><b>'+esc(p)+'</b> '+fmtInt(por[p].s)+' <small>('+por[p].n+' celda'+(por[p].n===1?'':'s')+')</small></span>').join('')+'<button class="btn" id="stk-suma-x" title="Esc">✕ Limpiar</button>' : '';
+  document.querySelectorAll('#stk-tabla td[data-sel]').forEach(td => td.classList.toggle('sel', !!SK.sel[td.dataset.sel])); }
+function stkRango(desde, hasta){ const ids = [...document.querySelectorAll('#stk-tabla td[data-sel]')].map(td => td.dataset.sel).filter(k => k.split('|').pop()===desde.prod);
+  const a = ids.indexOf(desde.k), z = ids.indexOf(hasta); if(a<0 || z<0) return; SK.sel = Object.assign({}, desde.base); for(let i=Math.min(a,z); i<=Math.max(a,z); i++) SK.sel[ids[i]] = true; stkSuma(); }
+$('stk-tabla').addEventListener('pointerdown', ev => { SK.ptr = ev.pointerType || 'mouse'; const td = ev.target.closest('td[data-sel]'); if(!td || SK.ptr!=='mouse' || ev.button!==0) return; ev.preventDefault();
+  const k = td.dataset.sel, multi = ev.ctrlKey || ev.metaKey; if(multi && SK.sel[k]){ delete SK.sel[k]; stkSuma(); return; } SK.arr = { k, prod:k.split('|').pop(), base: multi ? Object.assign({}, SK.sel) : {} }; stkRango(SK.arr, k); });
+$('stk-tabla').addEventListener('pointerover', ev => { if(!SK.arr) return; const td = ev.target.closest('td[data-sel]'); if(td) stkRango(SK.arr, td.dataset.sel); });
+document.addEventListener('pointerup', () => { SK.arr = null; });
+document.addEventListener('keydown', ev => { if(ev.key==='Escape' && Object.keys(SK.sel).length){ SK.sel = {}; stkSuma(); } });
+$('stk-suma').addEventListener('click', ev => { if(ev.target.id==='stk-suma-x'){ SK.sel = {}; stkSuma(); } });
+$('stk-tabla').addEventListener('click', ev => { const td = ev.target.closest('td[data-sel]');
+  if(td){ if(SK.ptr!=='mouse'){ const k = td.dataset.sel; if(SK.sel[k]) delete SK.sel[k]; else SK.sel[k] = true; stkSuma(); } return; }
+  const g = ev.target.closest('tr[data-suc]'); if(g){ SK.suc = g.dataset.suc; SK.mes = TODAY.slice(0,7); SK.sel = {}; return stkRender(); }
+  const tr = ev.target.closest('tr[data-mid]'); if(tr) stkAbrir(tr.dataset.mid); });
+$('stk-tabla').addEventListener('change', ev => { if(ev.target.id==='stk-n-tipo' || ev.target.id==='stk-n-fecha') stkTipoNuevo(); });
+$('stk-f-suc').addEventListener('change', ev => { SK.suc = ev.target.value; SK.mes = TODAY.slice(0,7); SK.sel = {}; stkRender(); });
+$('stk-f-mes').addEventListener('change', ev => { SK.mes = ev.target.value || TODAY.slice(0,7); SK.sel = {}; stkRender(); });
+$('stk-repo-btn').addEventListener('click', () => { SK.vista = SK.vista==='repo' ? 'planilla' : 'repo'; stkRender(); });
+$('stk-n-guardar').addEventListener('click', () => { const t = stkTipo($('stk-n-tipo').value), q = {}; let mal = '';
+  document.querySelectorAll('#stk-tabla .stk-q').forEach(i => { const v = i.value.trim().replace(/\./g,'').replace(/^\+/,'').replace(/^−/,'-'); if(!v) return; if(!/^-?\d{1,6}$/.test(v)){ mal = mal || i.dataset.prod; return; } let n = +v; if(t.s==='-') n = -Math.abs(n); if(t.s==='+') n = Math.abs(n); if(n) q[i.dataset.prod] = n; });
+  if(mal) return showToast('Revisá '+mal+': tiene que ser un número entero.'); if(!Object.keys(q).length) return showToast('No cargaste ninguna cantidad.');
+  const ref = $('stk-n-ref').value.trim(); if(t.ref && !ref) return showToast('Completá la referencia ('+t.ref.toLowerCase()+').');
+  const f = $('stk-n-fecha').value || TODAY; if(f > TODAY) return showToast('La fecha no puede ser futura.'); const mot = $('stk-n-motivo').value.trim(); if(!stkAbierto(f) && !mot) return showToast('Ese día ya está cerrado: contá el motivo para cargarlo.');
+  SK.movs.push({ id:'sk-n'+(state.seq++), suc:SK.suc, fecha:f, tipo:t.n, ref, q, quien:'Usuario demo', obs:[$('stk-n-obs').value.trim(), mot ? '🔒 '+mot : ''].filter(Boolean).join(' · ') });
+  $('stk-n-obs').value = ''; $('stk-n-motivo').value = ''; SK.abajo = ''; showToast('Movimiento guardado en '+SK.suc+'. El stock actual ya lo suma.'); stkRender(); });
+$('stk-csv').addEventListener('click', () => { const P = STK_PRODS.map(p => p[0]);
+  if(!SK.suc) return csvDownload('stock-general-'+TODAY, [['Sucursal'].concat(P, ['Último movimiento'])].concat(STK_SUCS.map(s => { const c = stkSaldo(s); return [s].concat(P.map(p => c[p]||0), [fmtDate(stkUltima(s))]); })));
+  csvDownload('stock-'+SK.suc.toLowerCase().replace(/\s+/g,'-')+'-'+SK.mes, [['Fecha','Mercadería','Referencia'].concat(P, ['Cargó','Anulado'])].concat(SK.movs.filter(m => m.suc===SK.suc && m.fecha.slice(0,7)===SK.mes).map(m => [fmtDate(m.fecha), m.tipo, m.ref].concat(P.map(p => m.q[p]||''), [m.quien, m.anulado||''])))); });
+mkOverlay('stkm-overlay', '<h3 id="stkm-title">Movimiento</h3><div class="sub" id="stkm-sub"></div><div class="stk-grid" id="stkm-grid"></div><div class="field"><label for="stkm-mot">Motivo para anularlo</label><input type="text" id="stkm-mot" maxlength="120" placeholder="Ej: se cargó dos veces"></div><div class="modal-actions"><button class="btn" id="stkm-cancel">Cerrar</button><button class="btn primary" id="stkm-anular" style="background:var(--danger);border-color:var(--danger)">Anular</button></div>', 520);
+function stkAbrir(id){ const m = SK.edit = SK.movs.find(x => x.id===id); if(!m) return;
+  $('stkm-title').textContent = m.tipo+(m.ref?' · '+m.ref:''); $('stkm-sub').textContent = fmtDate(m.fecha)+' · '+m.suc+' · cargó '+m.quien+(stkAbierto(m.fecha) ? ' · el día sigue abierto' : ' · 🔒 día cerrado: solo lo corrige quien tiene el permiso, con motivo')+(m.obs ? ' · '+m.obs : '')+(m.anulado ? ' · Anulado: '+m.anulado : '');
+  $('stkm-grid').innerHTML = STK_PRODS.filter(p => m.q[p[0]]).map(p => '<div class="stk-celda"><span>'+p[0]+' · '+esc(p[1])+'</span><b class="'+(m.q[p[0]]<0?'neg':'')+'">'+fmtInt(m.q[p[0]])+'</b></div>').join('');
+  $('stkm-mot').value = ''; $('stkm-mot').parentNode.style.display = m.anulado ? 'none' : ''; $('stkm-anular').style.display = m.anulado ? 'none' : ''; openOverlay('stkm-overlay'); }
+$('stkm-cancel').addEventListener('click', () => closeOverlay('stkm-overlay'));
+$('stkm-anular').addEventListener('click', () => { const mot = $('stkm-mot').value.trim(); if(mot.length<4) return showToast('Contá el motivo para anularlo.'); SK.edit.anulado = mot; closeOverlay('stkm-overlay'); showToast('Movimiento anulado: queda tachado en la planilla, con el motivo.'); stkRender(); });
+// Reposición: mínimo = N días de venta; a reponer = mínimo − stock − lo que ya está en camino
+function stkCalcular(){ const desde = offsetDate(-28), filas = [];
+  STK_SUCS.forEach(s => { const st = stkSaldo(s), ven = {}, cam = {};
+    SK.movs.forEach(m => { if(m.suc===s && !m.anulado && m.fecha>desde && STK_VENTA.includes(m.tipo)) Object.keys(m.q).forEach(k => { if(m.q[k]<0) ven[k] = (ven[k]||0) - m.q[k]; }); });
+    SK.envios.forEach(e => { if(e.suc===s && e.estado==='enviado') Object.keys(e.q).forEach(k => { cam[k] = (cam[k]||0) + e.q[k]; }); });
+    STK_PRODS.forEach(p => { const k = p[0], stock = st[k]||0, vd = (ven[k]||0)/28, mk = s+'|'+k, man = SK.repMan[mk];
+      const minimo = man!=null ? man : Math.ceil(vd*SK.repDias - 1e-9), camino = cam[k]||0, reponer = Math.max(0, minimo - stock - camino), cob = vd>0 ? stock/vd : null;
+      const estado = minimo<=0 ? 'ok' : (stock<=0 || (cob!==null && cob<1)) ? 'bajo' : stock<minimo ? 'aten' : 'ok';
+      filas.push({ suc:s, prod:k, stock, vd, cob, minimo, manual: man!=null, camino, reponer, estado }); }); });
+  return filas; }
+const REP_EST = { bajo:'Bajo', aten:'Atención', ok:'OK' };
+function stkRepo(){ const todas = stkCalcular(), rojo = todas.filter(f => f.estado==='bajo').length, amar = todas.filter(f => f.estado==='aten').length, camino = SK.envios.filter(e => e.estado==='enviado').length;
+  const sin = STK_SUCS.filter(s => daysBetween(stkUltima(s)||offsetDate(-99), TODAY) >= 2);
+  $('stk-titulo').innerHTML = 'Reposición <span class="prov-count">· qué mandarle a cada sucursal</span>'; $('stk-hoy').innerHTML = '';
+  const filas = todas.filter(f => (!SK.repSuc || f.suc===SK.repSuc) && (SK.repFiltro==='todo' || (SK.repFiltro==='bajo' ? f.estado==='bajo' : f.reponer>0 || f.estado!=='ok')));
+  const orden = { bajo:0, aten:1, ok:2 };
+  const cuerpo = STK_SUCS.map(s => { const l = filas.filter(f => f.suc===s).sort((a,b) => (orden[a.estado]-orden[b.estado]) || (b.reponer-a.reponer)); if(!l.length) return ''; const n = l.filter(f => f.reponer>0).length;
+    return '<tr class="rep-suc"><td colspan="9"><span>'+esc(s)+'</span>'+(n?'<button class="btn primary edit-action" data-armar="'+esc(s)+'">🚚 Armar envío ('+n+')</button>':'')+'</td></tr>'+
+      l.map(f => '<tr class="day-row"><td title="'+esc(stkDesc(f.prod))+'"><b>'+esc(f.prod)+'</b> <span class="fm-hint">'+esc(stkDesc(f.prod))+'</span></td><td class="num'+(f.stock<0?' neg':'')+'">'+fmtInt(f.stock)+'</td><td class="num">'+(f.vd ? f.vd.toLocaleString('es-AR',{maximumFractionDigits:1}) : '—')+'</td><td class="num">'+(f.cob===null ? '—' : f.cob<=0 ? '0' : f.cob>99 ? '+99' : f.cob.toLocaleString('es-AR',{maximumFractionDigits:1}))+'</td><td class="num">'+fmtInt(f.minimo)+(f.manual?' <span title="Mínimo fijo">📌</span>':'')+'</td><td class="num"><input class="rep-man" data-man="'+esc(f.suc+'|'+f.prod)+'" inputmode="numeric" placeholder="auto" value="'+(f.manual?f.minimo:'')+'" aria-label="Mínimo fijo de '+esc(f.prod)+'"></td><td class="num">'+(f.camino?fmtInt(f.camino):'')+'</td><td class="num"><b>'+(f.reponer?fmtInt(f.reponer):'')+'</b></td><td><span class="rep-est '+f.estado+'">'+REP_EST[f.estado]+'</span></td></tr>').join(''); }).join('');
+  const env = SK.envios.filter(e => !SK.repSuc || e.suc===SK.repSuc).sort((a,b) => b.num-a.num), resq = q => Object.keys(q||{}).map(k => esc(k)+' '+fmtInt(q[k])).join(' · ');
+  $('stk-repo').innerHTML = '<div class="kpi-grid rep-kpis"><div class="kpi-tile tile-truck"><div class="kpi-label">En rojo (menos de 1 día)</div><div class="kpi-value">'+rojo+'</div></div><div class="kpi-tile tile-driver"><div class="kpi-label">Debajo del mínimo</div><div class="kpi-value">'+amar+'</div></div><div class="kpi-tile tile-route"><div class="kpi-label">Envíos en camino</div><div class="kpi-value">'+camino+'</div></div><div class="kpi-tile tile-total"><div class="kpi-label">Sin cargar hace 2 días o más</div><div class="kpi-value">'+sin.length+'</div></div></div>'+
+    '<div class="stk-fbar"><label>Sucursal <select id="rep-suc" class="scope-select"><option value="">Todas</option>'+STK_SUCS.map(s => '<option'+(s===SK.repSuc?' selected':'')+'>'+esc(s)+'</option>').join('')+'</select></label><label>Mostrar <select id="rep-filtro" class="scope-select"><option value="reponer">Lo que hay que reponer</option><option value="bajo">Solo en rojo</option><option value="todo">Todo</option></select></label><label>Mínimo = días de venta <input type="number" min="1" max="60" id="rep-dias" class="scope-select rep-dias" value="'+SK.repDias+'"></label></div>'+
+    '<div class="day-wrap"><table class="day-table rep-table"><thead><tr><th>Producto</th><th class="num">Stock</th><th class="num" title="Promedio de las últimas 4 semanas">Venta por día</th><th class="num">Le alcanza (días)</th><th class="num">Mínimo</th><th class="num" title="Para lo que casi no rota (dispensers). Vacío = automático">Mín. fijo</th><th class="num">En camino</th><th class="num">A reponer</th><th>Estado</th></tr></thead><tbody>'+(cuerpo || '<tr><td colspan="9" class="stk-vacio">No hay nada para reponer. 🎉</td></tr>')+'</tbody></table></div>'+
+    '<div class="legend"><div class="item">Venta por día = lo que salió en las últimas 4 semanas (ventas del día, facturas y revendedores) dividido 28. Mínimo = '+SK.repDias+' días de venta, salvo que tenga un mínimo fijo 📌. A reponer = mínimo − stock − lo que ya está en camino.</div></div>'+
+    '<div class="compras-section-head" style="margin-top:18px"><h3>Envíos <span class="prov-count">· los últimos y los que están en camino</span></h3></div>'+
+    '<div class="day-wrap"><table class="day-table rep-table"><thead><tr><th>Nº</th><th>Fecha</th><th>Sucursal</th><th>Productos</th><th>Estado</th><th></th></tr></thead><tbody>'+(env.length ? env.map(e => '<tr class="day-row"><td class="num"><b>'+e.num+'</b></td><td class="num">'+fmtShort(e.fecha)+'</td><td>'+esc(e.suc)+'</td><td style="white-space:normal">'+resq(e.q)+(e.estado==='recibido' && JSON.stringify(e.recibido)!==JSON.stringify(e.q) ? '<div class="ct-sub amar">Llegó: '+resq(e.recibido)+(e.recObs?' · '+esc(e.recObs):'')+'</div>' : '')+(e.anulado?'<div class="ct-sub">'+esc(e.anulado)+'</div>':'')+'</td><td><span class="rep-est '+(e.estado==='enviado'?'aten':e.estado==='recibido'?'ok':'bajo')+'">'+(e.estado==='enviado'?'En camino':e.estado==='recibido'?'Recibido':'Anulado')+'</span>'+(e.recPor?' <span class="ct-sub">'+esc(e.recPor)+'</span>':'')+'</td><td class="rep-acc"><button class="btn" data-imp="'+e.id+'" title="Imprimir el remito">🖨</button>'+(e.estado==='enviado'?'<button class="btn" data-recibir="'+e.id+'">✓ Recibido</button><button class="btn" data-anular-env="'+e.id+'">Anular</button>':'')+'</td></tr>').join('') : '<tr><td colspan="6" class="stk-vacio">Todavía no hay envíos.</td></tr>')+'</tbody></table></div>';
+  $('rep-filtro').value = SK.repFiltro; }
+$('stk-repo').addEventListener('change', ev => { const t = ev.target;
+  if(t.id==='rep-suc'){ SK.repSuc = t.value; return stkRepo(); } if(t.id==='rep-filtro'){ SK.repFiltro = t.value; return stkRepo(); }
+  if(t.id==='rep-dias'){ const n = Math.round(+t.value); if(!(n>=1 && n<=60)){ showToast('Poné entre 1 y 60 días.'); return stkRepo(); } SK.repDias = n; showToast('✓ Mínimo = '+n+' días de venta.'); return stkRepo(); }
+  if(t.dataset.man){ const v = t.value.trim(); if(v==='') delete SK.repMan[t.dataset.man]; else if(/^\d+$/.test(v)) SK.repMan[t.dataset.man] = +v; else showToast('El mínimo fijo tiene que ser un número entero.'); stkRepo(); } });
+$('stk-repo').addEventListener('click', ev => { const b = ev.target.closest('button'); if(!b) return;
+  if(b.dataset.armar){ const q = {}; stkCalcular().filter(f => f.suc===b.dataset.armar && f.reponer>0).forEach(f => { q[f.prod] = f.reponer; }); return stkEnvio('armar', b.dataset.armar, q, null); }
+  if(b.dataset.recibir){ const e = SK.envios.find(x => x.id===b.dataset.recibir); return stkEnvio('recibir', e.suc, e.q, e); }
+  if(b.dataset.anularEnv){ const e = SK.envios.find(x => x.id===b.dataset.anularEnv); e.estado = 'anulado'; e.anulado = 'Anulado por Usuario demo el '+fmtShort(TODAY); showToast('Envío Nº '+e.num+' anulado. Ya no cuenta como en camino.'); return stkRepo(); }
+  if(b.dataset.imp) showToast('En el sistema real se imprime el remito del envío para que viaje con la mercadería.'); });
+mkOverlay('stke-overlay', '<h3 id="stke-title">Envío</h3><div class="sub" id="stke-sub"></div><div class="stk-grid" id="stke-grid"></div><div class="field"><label for="stke-obs">Observaciones</label><input type="text" id="stke-obs" maxlength="120" placeholder="Opcional"></div><div class="modal-actions"><button class="btn" id="stke-cancel">Cancelar</button><button class="btn primary" id="stke-save">Crear envío</button></div>', 560);
+function stkEnvio(modo, suc, q, env){ SK.envEdit = { modo, suc, env };
+  $('stke-title').textContent = modo==='recibir' ? 'Recibir el envío Nº '+env.num+' · '+suc : 'Envío a '+suc;
+  $('stke-sub').textContent = modo==='recibir' ? 'Poné lo que llegó. Si llegó distinto, queda anotado. Entra solo en la planilla de la sucursal como "Remito de descarga".' : 'Viene completado con lo que hay que reponer. Ajustá las cantidades si hace falta. Cuando la sucursal lo reciba en el fichaje, entra solo en su planilla.';
+  $('stke-grid').innerHTML = STK_PRODS.map(p => '<label class="stk-celda"><span>'+p[0]+' · '+esc(p[1])+'</span><input type="text" inputmode="numeric" data-prod="'+p[0]+'" value="'+(q[p[0]]||'')+'"></label>').join('');
+  $('stke-obs').value = ''; $('stke-save').textContent = modo==='recibir' ? 'Confirmar recepción' : 'Crear envío e imprimir'; openOverlay('stke-overlay'); }
+$('stke-cancel').addEventListener('click', () => closeOverlay('stke-overlay'));
+$('stke-save').addEventListener('click', () => { const E = SK.envEdit, q = {}; let mal = '';
+  $('stke-grid').querySelectorAll('input[data-prod]').forEach(i => { const v = i.value.trim().replace(/\./g,''); if(!v) return; if(!/^\d{1,6}$/.test(v)){ mal = mal || i.dataset.prod; return; } if(+v) q[i.dataset.prod] = +v; });
+  if(mal) return showToast('Revisá '+mal+': tiene que ser un número entero, sin signo.'); if(!Object.keys(q).length) return showToast('El envío no tiene cantidades.');
+  if(E.modo==='recibir'){ const e = E.env; e.estado = 'recibido'; e.recibido = q; e.recObs = $('stke-obs').value.trim(); e.recPor = 'Usuario demo';
+    SK.movs.push({ id:'sk-r'+(state.seq++), suc:e.suc, fecha:TODAY, tipo:'Remito de descarga', ref:'Envío Nº '+e.num, q:Object.assign({}, q), quien:'Usuario demo', obs:e.recObs });
+    closeOverlay('stke-overlay'); showToast('Envío Nº '+e.num+' recibido: ya está sumado en la planilla de '+e.suc+'.'); return stkRepo(); }
+  const num = Math.max.apply(null, SK.envios.map(x => x.num).concat([1040]))+1; SK.envios.push({ id:'se-n'+(state.seq++), num, fecha:TODAY, suc:E.suc, q, estado:'enviado', obs:$('stke-obs').value.trim() });
+  closeOverlay('stke-overlay'); showToast('Envío Nº '+num+' a '+E.suc+' creado. En el sistema real se imprime el remito; queda en camino hasta que la sucursal lo reciba.'); stkRepo(); });
+EXTRA_RENDER.stock = stkRender;
+$('tab-occasional').insertAdjacentHTML('afterend', '<button class="viewtab" id="tab-stock">Stock de sucursales</button>');
+VIEWS.push('stock'); $('tab-stock').addEventListener('click', () => switchView('stock'));
+(function(){ const a = AREAS.find(x => x.id==='logistica'); a.tabs.splice(a.tabs.indexOf('occasional')+1, 0, 'stock'); a.desc = 'FlotaPesada, sucursales, empresas, eventuales, stock de sucursales con reposición, vista del día y dashboard de viajes.'; const c = document.querySelector('[data-area="logistica"] .hc-d'); if(c) c.textContent = a.desc; })();
+GUIAS.logistica.splice(2, 0, ['Stock de sucursales','La planilla de cada local: + entra, − sale, y arriba el stock actual. Marcá cantidades para sumarlas.',()=>{ SK.vista = 'planilla'; SK.suc = STK_SUCS[0]; switchView('stock'); }], ['Reposición y envíos','Qué mandarle a cada sucursal (3 días de venta) y el envío armado en un toque.',()=>{ SK.vista = 'repo'; switchView('stock'); }]);
+(function(){ const base = lecturas; lecturas = function(){ const L = base(); const r = stkCalcular().filter(f => f.estado==='bajo');
+  L.push({ tono: r.length ? 'mal' : 'bien', texto:'Stock de sucursales: '+(r.length ? '<b>'+r.length+' productos en rojo</b> (les queda menos de un día de venta). Mirá Reposición para armar los envíos.' : '<b>todas las sucursales cubiertas</b> para los próximos días.') }); return L; }; })();
+
+// ---------------- Registros editables: Calidad (reclamos a proveedores, análisis) y SGC · Dirección ----------------
+const RESP_SGC = ['Dirección','M. Paredes (Calidad)','J. Herrera (Producción)','R. Gómez (Logística)','A. Díaz (Compras)','L. Benítez (Administración)','C. Vera (Mantenimiento)'];
+const C_VERDE = '#15803d', C_AMAR = '#b45309', C_ROJO = '#b91c1c', C_AZUL = '#0369a1', C_GRIS = '#64748b';
+const nivelRiesgo = n => !n ? '' : n<=6 ? ['BAJO',C_VERDE] : n<=12 ? ['MEDIO',C_AMAR] : ['ALTO',C_ROJO];
+const aceptab = n => !n ? '' : n<=6 ? ['ACEPTABLE',C_VERDE] : n<=12 ? ['TOLERABLE',C_AMAR] : ['NO ACEPTABLE',C_ROJO];
+const L15 = ['1','2','3','4','5'];
+const REGS = {
+  recprov: { titulo:'Reclamos a proveedores', norma:'ISO 9001 · 8.4 Control de lo suministrado externamente', desc:'Reclamos a proveedores de insumos y servicios: el hallazgo, la causa que da el proveedor, las acciones y el cierre.', id:n => String(n).padStart(2,'0')+'-'+TODAY.slice(2,4), resumen:['estado','tipo'],
+    cols:[{k:'id',t:'ID',tipo:'id',tabla:1},{k:'fecha',t:'Fecha',tipo:'fecha',tabla:1,oblig:1},{k:'tipo',t:'Tipo',tipo:'lista',op:['Preformas','Etiquetas','Tapas','Bidones','Producto químico','Sifones','Servicio de control de plagas','Otros'],tabla:1},{k:'insumo',t:'Insumo / servicio',tipo:'texto',tabla:1},{k:'proveedor',t:'Proveedor',tipo:'texto',tabla:1},{k:'hallazgo',t:'Hallazgo',tipo:'largo',tabla:1,oblig:1},{k:'causa',t:'Causa (la que da el proveedor)',tipo:'largo'},{k:'acciones',t:'Acciones (internas y del proveedor)',tipo:'largo'},{k:'responsable',t:'Responsable',tipo:'lista',op:RESP_SGC},{k:'estado',t:'Estado',tipo:'lista',op:['En gestión','Cerrado'],colores:{'En gestión':C_AMAR,'Cerrado':C_VERDE},tabla:1}],
+    filas:[[-82,'Tapas','Tapa a presión 20 L','Envases del Sur','Lote con rebaba en el borde: 3 de cada 100 no cierran','Molde gastado en una cavidad','Se separó el lote; el proveedor cambió el molde y repuso 2.000 tapas','A. Díaz (Compras)','Cerrado'],[-61,'Etiquetas','Etiqueta bidón 20 L','Gráfica Patagonia','Fecha de vencimiento impresa corrida','Desfasaje del registro de impresión','Reimpresión sin cargo y control al recibir','M. Paredes (Calidad)','Cerrado'],[-40,'Producto químico','Detergente industrial 5 L','Química Austral','Bidones sin certificado de análisis','Olvido administrativo','Enviaron los certificados; se agregó al control de recepción','A. Díaz (Compras)','Cerrado'],[-21,'Preformas','Preforma PET 20 L','Envases del Sur','Color fuera del patrón en 1 pallet','','Pallet en cuarentena hasta la respuesta','M. Paredes (Calidad)','En gestión'],[-9,'Servicio de control de plagas','Control mensual','Servicios Integrales Sur','No dejó el informe de la visita','','Se pidió el informe y la planilla de cebaderas','M. Paredes (Calidad)','En gestión'],[-3,'Sifones','Sifón vidrio 1,5 L (repuesto)','Cristalería Andina','Llegaron 6 sifones con fisuras','','Se devolvieron con la foto del remito','A. Díaz (Compras)','En gestión']].map((r,i) => ({ id:String(i+1).padStart(2,'0')+'-'+TODAY.slice(2,4), fecha:offsetDate(r[0]), tipo:r[1], insumo:r[2], proveedor:r[3], hallazgo:r[4], causa:r[5], acciones:r[6], responsable:r[7], estado:r[8] })) },
+  analisis: { titulo:'Seguimiento de análisis', norma:'ISO 9001 · 8.6 Liberación · 9.1 Seguimiento y medición', desc:'Análisis externos (bacteriológicos, fisicoquímicos, sodio, efluentes): envío, laboratorio, certificado, resultado e informe. "Sin informe" muestra los que todavía no volvieron.', id:null, resumen:['resultado','tipo','laboratorio'], pendiente:{ k:'informe', t:'Sin informe' },
+    cols:[{k:'envio',t:'Fecha de envío',tipo:'fecha',tabla:1,oblig:1},{k:'tipo',t:'Tipo de análisis',tipo:'lista',op:['Bacteriológico','Fisicoquímico','Sodio','Efluente'],tabla:1},{k:'punto',t:'Punto de muestreo',tipo:'lista',op:['Bidón 20 L','Bidón 12 L','Sifón 1,5 L','Sala de envasado','Salida de filtros','Agua de red','Tanque','Efluente cámara externa'],tabla:1},{k:'laboratorio',t:'Laboratorio',tipo:'lista',op:['Laboratorio Municipal','Laboratorio Costa Sur','Laboratorio Meseta'],tabla:1},{k:'certificado',t:'Nº de certificado',tipo:'texto',tabla:1},{k:'resultado',t:'Resultado',tipo:'lista',op:['Cumple','No cumple','Sin datos'],colores:{'Cumple':C_VERDE,'No cumple':C_ROJO,'Sin datos':C_GRIS},tabla:1},{k:'sodio',t:'Sodio (mg/L)',tipo:'texto'},{k:'aerobias',t:'Aerobias (UFC/mL)',tipo:'texto'},{k:'coliformes',t:'Coliformes (/100 mL)',tipo:'texto'},{k:'informe',t:'Fecha del informe',tipo:'fecha',tabla:1},{k:'observaciones',t:'Observaciones',tipo:'largo'}],
+    filas:(function(){ const out = []; for(let i=0;i<14;i++){ const d = -6 - i*9 - Math.floor(R3()*4), tipo = i%4===3 ? 'Fisicoquímico' : i%5===4 ? 'Sodio' : i===9 ? 'Efluente' : 'Bacteriológico', listo = d < -12, nc = i===5;
+      out.push({ envio:offsetDate(d), tipo, punto: tipo==='Efluente' ? 'Efluente cámara externa' : ['Bidón 20 L','Sifón 1,5 L','Salida de filtros','Bidón 12 L','Tanque','Sala de envasado'][i%6], laboratorio:['Laboratorio Municipal','Laboratorio Costa Sur','Laboratorio Meseta'][i%3], certificado: listo ? 'C-'+(4810-i*7) : '', resultado: !listo ? 'Sin datos' : nc ? 'No cumple' : 'Cumple', sodio: tipo==='Sodio' ? (5+R3()*3).toFixed(1).replace('.',',') : '', aerobias: tipo==='Bacteriológico' && listo ? String(Math.round(R3()*40)) : '', coliformes: tipo==='Bacteriológico' && listo ? (nc ? '3' : '<1') : '', informe: listo ? offsetDate(d+6+Math.floor(R3()*4)) : '', observaciones: nc ? 'Se repitió el muestreo y se reforzó el saneo de la línea' : '' }); } return out; })() },
+  foda: { titulo:'Contexto y FODA', norma:'ISO 9001 · 4.1 Comprensión de la organización y su contexto', desc:'Las cuestiones internas y externas que afectan a la empresa: fortalezas, oportunidades, debilidades y amenazas, con su impacto y el plan asociado.', id:n => 'CTX-'+TODAY.slice(0,4)+'-'+n, resumen:['foda','impacto'],
+    cols:[{k:'id',t:'ID',tipo:'id',tabla:1},{k:'foda',t:'Tipo FODA',tipo:'lista',op:['Fortaleza','Oportunidad','Debilidad','Amenaza'],colores:{Fortaleza:C_VERDE,Oportunidad:C_AZUL,Debilidad:C_AMAR,Amenaza:C_ROJO},tabla:1,oblig:1},{k:'categoria',t:'Categoría',tipo:'lista',op:['Operativo / Producción','Comercial y mercado','Regulatorio','Tecnológico','Personas y cultura','Económico-financiero','Clima y ambiente'],tabla:1},{k:'descripcion',t:'Descripción de la cuestión',tipo:'largo',tabla:1,oblig:1},{k:'impacto',t:'Impacto',tipo:'lista',op:['Alto','Medio','Bajo'],colores:{Alto:C_ROJO,Medio:C_AMAR,Bajo:C_VERDE},tabla:1},{k:'accion',t:'Acción / plan asociado',tipo:'largo'},{k:'responsable',t:'Responsable',tipo:'lista',op:RESP_SGC,tabla:1}],
+    filas:[['Fortaleza','Operativo / Producción','Planta propia con control diario del agua y trazabilidad por lote','Alto','Mantener el muestreo diario y los análisis externos','M. Paredes (Calidad)'],['Fortaleza','Comercial y mercado','Reparto propio con rutas fijas y clientes fidelizados','Alto','Sostener la frecuencia y medir reclamos de entrega','R. Gómez (Logística)'],['Oportunidad','Comercial y mercado','Crecimiento de oficinas que piden dispensers en comodato','Medio','Plan comercial para empresas','Dirección'],['Debilidad','Tecnológico','Parte de los registros todavía en planillas sueltas','Medio','Pasar los registros al sistema de gestión','L. Benítez (Administración)'],['Amenaza','Clima y ambiente','Cortes de agua de red en verano','Alto','Tanque de reserva y plan de contingencia','C. Vera (Mantenimiento)'],['Amenaza','Económico-financiero','Suba de costos de envases y combustible','Alto','Compras con más de un proveedor y cupos de gasoil','A. Díaz (Compras)']].map((r,i) => ({ id:'CTX-'+TODAY.slice(0,4)+'-'+(i+1), foda:r[0], categoria:r[1], descripcion:r[2], impacto:r[3], accion:r[4], responsable:r[5] })) },
+  pi: { titulo:'Partes interesadas', norma:'ISO 9001 · 4.2 Necesidades y expectativas de las partes interesadas', desc:'Quiénes influyen en el sistema de gestión, qué esperan y cómo se les hace seguimiento.', id:n => 'P'+n, resumen:['vinculo'],
+    cols:[{k:'id',t:'ID',tipo:'id',tabla:1},{k:'parte',t:'Parte interesada',tipo:'texto',tabla:1,oblig:1},{k:'vinculo',t:'Vínculo',tipo:'lista',op:['Interna','Externa'],tabla:1},{k:'necesidades',t:'Necesidades y expectativas',tipo:'largo',tabla:1},{k:'seguimiento',t:'Cómo se le hace seguimiento',tipo:'texto',tabla:1}],
+    filas:[['Clientes familia','Externa','Agua segura, entrega en el día pactado y buena atención','Reclamos y registro de contactos'],['Clientes empresa','Externa','Facturación ordenada y dispensers saneados','Visitas comerciales y servicio técnico'],['Personal','Interna','Trabajo seguro, capacitación y pago en fecha','Fichaje, ausencias y capacitaciones'],['Proveedores','Externa','Pedidos claros y pago en término','Órdenes de compra y reclamos a proveedores'],['Autoridad sanitaria','Externa','Cumplir el código alimentario y los análisis','Requisitos legales y análisis externos']].map((r,i) => ({ id:'P'+(i+1), parte:r[0], vinculo:r[1], necesidades:r[2], seguimiento:r[3] })) },
+  riesgos: { titulo:'Riesgos', norma:'ISO 9001 · 6.1 Acciones para abordar riesgos', desc:'Cada riesgo con su probabilidad (P) e impacto (I): el NR = P × I y el nivel se calculan solos, igual que la aceptabilidad residual después del plan.', id:n => 'RSG-'+TODAY.slice(0,4)+'-'+String(n).padStart(2,'0'), resumen:['nivel1','aceptabilidad','estado'], matriz:{ p:'p1', i:'i1' },
+    cols:[{k:'id',t:'ID',tipo:'id',tabla:1},{k:'descripcion',t:'Riesgo (evento + consecuencia)',tipo:'largo',tabla:1,oblig:1},{k:'categoria',t:'Categoría',tipo:'lista',op:['Calidad e inocuidad','Operativo / continuidad','Abastecimiento','Legal / normativo','Clima / ambiente','Tecnológico','Personas','Comercial'],tabla:1},{k:'p1',t:'P inicial (1-5)',tipo:'lista',op:L15},{k:'i1',t:'I inicial (1-5)',tipo:'lista',op:L15},{k:'nr1',t:'NR inicial',tipo:'calc',f:d => (+d.p1||0)*(+d.i1||0)||'',c:d => nivelRiesgo((+d.p1||0)*(+d.i1||0))[1],tabla:1},{k:'nivel1',t:'Nivel inicial',tipo:'calc',f:d => nivelRiesgo((+d.p1||0)*(+d.i1||0))[0]||'',c:d => nivelRiesgo((+d.p1||0)*(+d.i1||0))[1],tabla:1},{k:'plan',t:'Plan de acción',tipo:'largo'},{k:'responsable',t:'Responsable',tipo:'lista',op:RESP_SGC,tabla:1},{k:'estado',t:'Estado de la acción',tipo:'lista',op:['Pendiente','En ejecución','En evaluación','Completado'],colores:{'Pendiente':C_ROJO,'En ejecución':C_AMAR,'En evaluación':C_AZUL,'Completado':C_VERDE},tabla:1},{k:'p2',t:'P residual (1-5)',tipo:'lista',op:L15},{k:'i2',t:'I residual (1-5)',tipo:'lista',op:L15},{k:'aceptabilidad',t:'Aceptabilidad residual',tipo:'calc',f:d => aceptab((+d.p2||0)*(+d.i2||0))[0]||'',c:d => aceptab((+d.p2||0)*(+d.i2||0))[1],tabla:1}],
+    filas:[['Contaminación del agua por falla del filtro','Calidad e inocuidad',3,5,'Cambio preventivo de cartuchos y control diario de cloro','M. Paredes (Calidad)','Completado',1,5],['Corte de agua de red en temporada alta','Clima / ambiente',4,4,'Tanque de reserva y acuerdo con proveedor de agua','C. Vera (Mantenimiento)','En ejecución',2,4],['Rotura de la tapadora sin repuesto','Operativo / continuidad',3,4,'Stock mínimo de repuestos críticos','C. Vera (Mantenimiento)','En evaluación',2,3],['Proveedor único de preformas','Abastecimiento',3,4,'Homologar un segundo proveedor','A. Díaz (Compras)','Pendiente',3,3],['Vencimiento de habilitaciones sin aviso','Legal / normativo',2,5,'Requisitos legales con días para vencer','Dirección','Completado',1,4],['Pérdida de datos por falla de la PC','Tecnológico',2,4,'Sistema en la nube con copias','L. Benítez (Administración)','Completado',1,3],['Accidente en la carga de camiones','Personas',2,4,'Capacitación y elementos de protección','R. Gómez (Logística)','En ejecución',1,4],['Baja de clientes empresa por demoras','Comercial',3,3,'Seguimiento de entregas y reclamos','Dirección','Pendiente',2,3]].map((r,i) => ({ id:'RSG-'+TODAY.slice(0,4)+'-'+String(i+1).padStart(2,'0'), descripcion:r[0], categoria:r[1], p1:String(r[2]), i1:String(r[3]), plan:r[4], responsable:r[5], estado:r[6], p2:String(r[7]), i2:String(r[8]) })) },
+  oport: { titulo:'Oportunidades', norma:'ISO 9001 · 6.1 Acciones para abordar oportunidades', desc:'Oportunidades de mejora con su factibilidad y beneficio: el índice de prioridad se calcula solo y la Dirección decide.', id:n => 'OPT-'+TODAY.slice(0,4)+'-'+String(n).padStart(2,'0'), resumen:['prioridad','decision'],
+    cols:[{k:'id',t:'ID',tipo:'id',tabla:1},{k:'descripcion',t:'Oportunidad',tipo:'largo',tabla:1,oblig:1},{k:'factibilidad',t:'Factibilidad (1-3)',tipo:'lista',op:['1','2','3']},{k:'beneficio',t:'Beneficio (1-3)',tipo:'lista',op:['1','2','3']},{k:'indice',t:'Índice',tipo:'calc',f:d => (+d.factibilidad||0)*(+d.beneficio||0)||'',tabla:1},{k:'prioridad',t:'Priorización',tipo:'calc',f:d => { const n = (+d.factibilidad||0)*(+d.beneficio||0); return !n ? '' : n<=4 ? 'Baja / postergada' : n<=6 ? 'Media / alta' : 'Prioritaria'; },c:d => { const n = (+d.factibilidad||0)*(+d.beneficio||0); return n<=4 ? C_GRIS : n<=6 ? C_AMAR : C_VERDE; },tabla:1},{k:'decision',t:'Decisión de la Dirección',tipo:'lista',op:['Aprobada','En evaluación','Postergada','Desestimada'],tabla:1},{k:'responsable',t:'Responsable',tipo:'lista',op:RESP_SGC,tabla:1}],
+    filas:[['Pedidos por WhatsApp con respuesta automática','3','3','Aprobada','P. Ríos (Comercial)'],['Envases retornables con código para seguir cada bidón','2','3','En evaluación','J. Herrera (Producción)'],['Paneles solares en la planta','1','3','Postergada','Dirección'],['Polivalencia del personal de envasado','3','2','Aprobada','J. Herrera (Producción)']].map((r,i) => ({ id:'OPT-'+TODAY.slice(0,4)+'-'+String(i+1).padStart(2,'0'), descripcion:r[0], factibilidad:r[1], beneficio:r[2], decision:r[3], responsable:r[4] })) },
+  legal: { titulo:'Requisitos legales', norma:'ISO 9001 · 4.2 / 8.2.2 Requisitos legales y reglamentarios', desc:'Las normas que aplican, quién responde, la evidencia y el vencimiento. "Días para vencer" se pone en amarillo a 30 días y en rojo cuando vence.', id:n => 'LEG-'+String(n).padStart(3,'0'), resumen:['area','estado'],
+    cols:[{k:'id',t:'ID',tipo:'id',tabla:1},{k:'area',t:'Área',tipo:'lista',op:['Calidad','Ambiente','Seguridad e higiene','RR.HH.','Impositivo'],tabla:1},{k:'norma',t:'Norma y qué exige',tipo:'largo',tabla:1,oblig:1},{k:'responsable',t:'Responsable',tipo:'lista',op:RESP_SGC,tabla:1},{k:'evidencia',t:'Evidencia de cumplimiento',tipo:'largo'},{k:'vence',t:'Vencimiento',tipo:'fecha'},{k:'dias',t:'Días para vencer',tipo:'calc',f:d => d.vence ? daysBetween(TODAY, d.vence) : '',fmt:v => v==='' ? '' : v<0 ? 'vencido hace '+(-v)+' d' : v+' d',c:d => { if(!d.vence) return ''; const v = daysBetween(TODAY, d.vence); return v<0 ? C_ROJO : v<=30 ? C_AMAR : ''; },tabla:1},{k:'estado',t:'Estado',tipo:'lista',op:['Cumple','En adecuación','No cumple','No aplica'],colores:{'Cumple':C_VERDE,'En adecuación':C_AMAR,'No cumple':C_ROJO,'No aplica':C_GRIS},tabla:1}],
+    filas:[['Calidad','Habilitación del establecimiento elaborador de bebidas','M. Paredes (Calidad)','Certificado municipal vigente',210,'Cumple'],['Calidad','Análisis bacteriológico periódico del agua envasada','M. Paredes (Calidad)','Seguimiento de análisis',18,'Cumple'],['Seguridad e higiene','Control anual de matafuegos','C. Vera (Mantenimiento)','Tarjetas de recarga',-4,'En adecuación'],['Ambiente','Permiso de vuelco de efluentes','Dirección','Análisis de efluentes y permiso',95,'Cumple'],['RR.HH.','Exámenes periódicos del personal de planta','L. Benítez (Administración)','Constancias del servicio médico',26,'Cumple']].map((r,i) => ({ id:'LEG-'+String(i+1).padStart(3,'0'), area:r[0], norma:r[1], responsable:r[2], evidencia:r[3], vence:offsetDate(r[4]), estado:r[5] })) },
+  cambios: { titulo:'Gestión de cambios', norma:'ISO 9001 · 6.3 Planificación de los cambios', desc:'Cambios de productos, procesos, proveedores o personal: motivo, nivel de riesgo, plan, aprobación y verificación de eficacia.', id:n => n+'-'+TODAY.slice(2,4), resumen:['tipo','estado'],
+    cols:[{k:'id',t:'Nº',tipo:'id',tabla:1},{k:'fecha',t:'Fecha de solicitud',tipo:'fecha',tabla:1},{k:'tipo',t:'Tipo de cambio',tipo:'lista',op:['Producto / proceso','Proveedor','Sistema de gestión','Personal','Legal','Sucursal'],tabla:1},{k:'descripcion',t:'Descripción del cambio',tipo:'largo',tabla:1,oblig:1},{k:'nivel',t:'Nivel de riesgo',tipo:'lista',op:['Bajo','Medio','Alto'],colores:{Bajo:C_VERDE,Medio:C_AMAR,Alto:C_ROJO},tabla:1},{k:'plan',t:'Plan de acciones',tipo:'largo'},{k:'decision',t:'Decisión',tipo:'lista',op:['Aprobado','En evaluación','Rechazado']},{k:'estado',t:'Estado',tipo:'lista',op:['En implementación','Pendiente verificación','Cerrado / eficaz','Cerrado / rechazado'],colores:{'En implementación':C_AMAR,'Pendiente verificación':C_AZUL,'Cerrado / eficaz':C_VERDE,'Cerrado / rechazado':C_GRIS},tabla:1}],
+    filas:[[-120,'Sistema de gestión','Pasar los registros de calidad de planillas al sistema','Bajo','Cargar el histórico y capacitar','Aprobado','Cerrado / eficaz'],[-64,'Proveedor','Nuevo proveedor de tapas a presión','Medio','Muestras, ensayo de cierre y primer lote controlado','Aprobado','Pendiente verificación'],[-30,'Sucursal','Apertura del Local Terminal con stock propio','Medio','Planilla de stock, reposición y capacitación','Aprobado','En implementación'],[-8,'Producto / proceso','Nuevo bidón 12 L con manija','Alto','Prueba en la línea y ajuste de la tapadora','En evaluación','En implementación']].map((r,i) => ({ id:(i+1)+'-'+TODAY.slice(2,4), fecha:offsetDate(r[0]), tipo:r[1], descripcion:r[2], nivel:r[3], plan:r[4], decision:r[5], estado:r[6] })) }
+};
+const REG_VISTA = { recprov:{ regs:['recprov'] }, analisis:{ regs:['analisis'] }, sgc:{ regs:['foda','pi','riesgos','oport','legal','cambios'] } };
+Object.keys(REG_VISTA).forEach(v => Object.assign(REG_VISTA[v], { actual:REG_VISTA[v].regs[0], filtro:{}, q:'', celda:null }));
+const regVal = (c, d) => c.tipo==='calc' ? c.f(d) : (d[c.k]==null ? '' : d[c.k]);
+function regCelda(c, d){ const v = regVal(c, d); if(v==='' || v==null) return '<td></td>'; const col = c.tipo==='calc' ? (c.c ? c.c(d) : '') : (c.colores && c.colores[v]) || '';
+  const txt = c.fmt ? c.fmt(v) : c.tipo==='fecha' ? fmtDate(v) : String(v);
+  return '<td class="'+(c.tipo==='largo'?'reg-largo':'reg-nw')+'">'+(col ? '<span class="reg-tag" style="--c:'+col+'">'+esc(txt)+'</span>' : esc(txt))+'</td>'; }
+function regFiltradas(R, V){ return R.filas.filter(d => Object.keys(V.filtro).every(k => k==='__pend' ? !d[R.pendiente.k] : String(regVal(R.cols.find(c => c.k===k), d))===V.filtro[k]) && (!V.celda || (d[R.matriz.p]===V.celda[0] && d[R.matriz.i]===V.celda[1])) && (!V.q || JSON.stringify(d).toLowerCase().includes(V.q.toLowerCase()))); }
+function regRender(view){ const V = REG_VISTA[view], R = REGS[V.actual], root = $('reg-'+view), cols = R.cols.filter(c => c.tabla);
+  const L = regFiltradas(R, V);
+  const tabs = V.regs.length>1 ? '<div class="settings-tabs reg-tabs">'+V.regs.map(id => '<button class="stabbtn'+(id===V.actual?' active':'')+'" data-reg="'+id+'">'+esc(REGS[id].titulo)+' <small>'+REGS[id].filas.length+'</small></button>').join('')+'</div>' : '';
+  const res = R.resumen.map(k => { const c = R.cols.find(x => x.k===k), m = {}; R.filas.forEach(d => { const v = regVal(c, d); if(v!=='' && v!=null) m[v] = (m[v]||0)+1; });
+    return '<div class="reg-res"><span class="reg-res-t">'+esc(c.t)+'</span>'+Object.keys(m).map(v => { const col = c.tipo==='calc' ? (c.c ? c.c(R.filas.find(d => String(regVal(c,d))===v)) : '') : (c.colores && c.colores[v]) || ''; return '<button class="reg-chip'+(V.filtro[k]===v?' activo':'')+'" style="--c:'+(col||'#475569')+'" data-fk="'+k+'" data-fv="'+esc(v)+'">'+esc(v)+'<b>'+m[v]+'</b></button>'; }).join('')+'</div>'; }).join('')+
+    (R.pendiente ? '<div class="reg-res"><button class="reg-chip'+(V.filtro.__pend?' activo':'')+'" style="--c:'+C_AMAR+'" data-fk="__pend" data-fv="1">'+esc(R.pendiente.t)+'<b>'+R.filas.filter(d => !d[R.pendiente.k]).length+'</b></button></div>' : '');
+  let mat = ''; if(R.matriz){ const cnt = {}; R.filas.forEach(d => { const k = d[R.matriz.p]+'|'+d[R.matriz.i]; cnt[k] = (cnt[k]||0)+1; });
+    mat = '<div class="reg-matriz"><div class="reg-res-t">Matriz P × I (riesgo inicial)</div><table><tbody>'+['5','4','3','2','1'].map(p => '<tr><th>P'+p+'</th>'+L15.map(i => { const n = cnt[p+'|'+i]||0, col = nivelRiesgo(+p * +i)[1]; return '<td class="'+(n?'con':'')+(V.celda && V.celda[0]===p && V.celda[1]===i?' activo':'')+'" style="--c:'+col+'"'+(n?' data-cel="'+p+'|'+i+'" title="P'+p+' × I'+i+' = '+(p*i)+'"':'')+'>'+(n||'')+'</td>'; }).join('')+'</tr>').join('')+'<tr><th></th>'+L15.map(i => '<th>I'+i+'</th>').join('')+'</tr></tbody></table></div>'; }
+  root.innerHTML = tabs+'<div class="reg-head"><div><h3>'+esc(R.titulo)+' <span class="prov-count">· '+L.length+' de '+R.filas.length+'</span></h3><div class="reg-norma">'+esc(R.norma)+'</div><div class="reg-desc">'+esc(R.desc)+'</div></div><div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;"><input type="search" class="demo-search reg-q" placeholder="Buscar..." aria-label="Buscar en el registro" value="'+esc(V.q)+'"><button class="btn reg-csv">⬇ CSV</button><button class="btn primary edit-action reg-new">+ Nuevo</button></div></div>'+
+    '<div class="reg-resumen">'+res+mat+'</div>'+
+    '<div class="day-wrap"><table class="day-table reg-table"><thead><tr>'+cols.map(c => '<th>'+esc(c.t)+'</th>').join('')+'</tr></thead><tbody>'+(L.length ? L.map(d => '<tr class="day-row" data-ri="'+R.filas.indexOf(d)+'">'+cols.map(c => regCelda(c, d)).join('')+'</tr>').join('') : '<tr class="day-row empty"><td colspan="'+cols.length+'">No hay registros con ese filtro.</td></tr>')+'</tbody></table></div>'+
+    '<div class="legend"><div class="item">Tocá una fila para verla completa y corregirla. En el sistema real cada cambio guarda lo que había antes y quién lo hizo, nada se borra (se anula con motivo) y las columnas y listas se cambian desde la pantalla, sin programar.</div></div>';
+  const qi = root.querySelector('.reg-q'); if(V._foco){ qi.focus(); qi.setSelectionRange(qi.value.length, qi.value.length); V._foco = false; } }
+Object.keys(REG_VISTA).forEach(view => {
+  mkView(view, '<div class="reg-root" id="reg-'+view+'"></div>');
+  const root = $('reg-'+view), V = REG_VISTA[view];
+  root.addEventListener('click', ev => { const R = REGS[V.actual]; let b;
+    if((b = ev.target.closest('[data-reg]'))){ V.actual = b.dataset.reg; V.filtro = {}; V.celda = null; V.q = ''; return regRender(view); }
+    if((b = ev.target.closest('[data-fk]'))){ const k = b.dataset.fk; if(V.filtro[k]===b.dataset.fv) delete V.filtro[k]; else V.filtro[k] = b.dataset.fv; return regRender(view); }
+    if((b = ev.target.closest('[data-cel]'))){ const c = b.dataset.cel.split('|'); V.celda = V.celda && V.celda.join('|')===b.dataset.cel ? null : c; return regRender(view); }
+    if(ev.target.closest('.reg-new')) return regAbrir(view, null);
+    if(ev.target.closest('.reg-csv')) return csvDownload(R.titulo.toLowerCase().replace(/[^a-z0-9áéíóúñ]+/g,'-')+'-'+TODAY, [R.cols.map(c => c.t)].concat(regFiltradas(R, V).map(d => R.cols.map(c => { const v = regVal(c, d); return c.tipo==='fecha' && v ? fmtDate(v) : c.fmt ? c.fmt(v) : v; }))));
+    const tr = ev.target.closest('tr[data-ri]'); if(tr) regAbrir(view, +tr.dataset.ri); });
+  root.addEventListener('input', ev => { if(ev.target.classList.contains('reg-q')){ V.q = ev.target.value; V._foco = true; regRender(view); } });
+  EXTRA_RENDER[view] = () => regRender(view);
+  VIEWS.push(view);
+});
+mkOverlay('reg-overlay', '<h3 id="reg-title">Nuevo</h3><div class="sub" id="reg-sub"></div><div class="reg-form" id="reg-form"></div><div class="modal-actions"><button class="btn" id="reg-cancel">Cancelar</button><button class="btn primary" id="reg-save">Guardar</button></div>', 640);
+let regEd = null;
+function regAbrir(view, i){ const R = REGS[REG_VISTA[view].actual], d = i==null ? null : R.filas[i]; regEd = { view, R, d };
+  $('reg-title').textContent = d ? R.titulo+(d.id ? ' · '+d.id : '') : 'Nuevo · '+R.titulo; $('reg-sub').textContent = d ? (d.mod ? 'Corregido '+d.mod+' vez'+(d.mod>1?'es':'')+'. ' : '')+'Cambiá lo que haga falta y guardá.' : 'Los campos con * son obligatorios.'+(R.id ? ' El número se pone solo.' : '');
+  $('reg-form').innerHTML = R.cols.filter(c => c.tipo!=='id').map(c => { const v = d ? regVal(c, d) : (c.tipo==='fecha' && (c.k==='fecha'||c.k==='envio') ? TODAY : ''), id = 'rg-'+c.k, lab = '<label for="'+id+'">'+esc(c.t)+(c.oblig?' *':'')+'</label>';
+    if(c.tipo==='calc') return '<div class="field"><label>'+esc(c.t)+'</label><div class="reg-calc" data-calc="'+c.k+'">'+esc(c.fmt ? c.fmt(v) : v || '—')+'</div></div>';
+    if(c.tipo==='lista') return '<div class="field">'+lab+'<select id="'+id+'" data-k="'+c.k+'"><option value=""></option>'+c.op.map(o => '<option'+(o===v?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select></div>';
+    if(c.tipo==='largo') return '<div class="field reg-full">'+lab+'<textarea id="'+id+'" data-k="'+c.k+'" rows="2">'+esc(v)+'</textarea></div>';
+    return '<div class="field">'+lab+'<input id="'+id+'" data-k="'+c.k+'" type="'+(c.tipo==='fecha'?'date':'text')+'" maxlength="120" value="'+esc(v)+'"></div>'; }).join('');
+  openOverlay('reg-overlay'); }
+function regLeer(){ const o = {}; $('reg-form').querySelectorAll('[data-k]').forEach(el => { o[el.dataset.k] = el.value.trim(); }); return o; }
+$('reg-form').addEventListener('change', () => { const R = regEd.R, o = Object.assign({}, regEd.d||{}, regLeer()); $('reg-form').querySelectorAll('[data-calc]').forEach(el => { const c = R.cols.find(x => x.k===el.dataset.calc), v = c.f(o); el.textContent = (c.fmt ? c.fmt(v) : v) || '—'; }); });
+$('reg-cancel').addEventListener('click', () => closeOverlay('reg-overlay'));
+$('reg-save').addEventListener('click', () => { const { view, R, d } = regEd, o = regLeer(); const falta = R.cols.find(c => c.oblig && !o[c.k]); if(falta) return showToast('Completá '+falta.t.toLowerCase()+'.');
+  if(d){ Object.assign(d, o); d.mod = (d.mod||0)+1; showToast('Guardado. Queda el historial de lo que había antes.'); }
+  else { if(R.id) o.id = R.id(R.filas.length+1); R.filas.unshift(o); REG_VISTA[view].filtro = {}; REG_VISTA[view].celda = null; showToast('Registro '+(o.id||'nuevo')+' cargado.'); }
+  closeOverlay('reg-overlay'); regRender(view); });
+// Pestañas, áreas y ayuda
+$('tab-muestreo').insertAdjacentHTML('afterend', '<button class="viewtab" id="tab-recprov">Reclamos a proveedores</button><button class="viewtab" id="tab-analisis">Análisis</button>');
+tabsEl.insertAdjacentHTML('beforeend', '<button class="viewtab" id="tab-sgc">SGC · Dirección</button>');
+['recprov','analisis','sgc'].forEach(v => $('tab-'+v).addEventListener('click', () => switchView(v)));
+(function(){ const a = AREAS.find(x => x.id==='calidad'); a.tabs.splice(a.tabs.indexOf('calidash'), 0, 'recprov', 'analisis'); a.desc = 'Reclamos de producto terminado, muestreo diario, acciones de mejora, reclamos a proveedores, análisis e indicadores.'; const c = document.querySelector('[data-area="calidad"] .hc-d'); if(c) c.textContent = a.desc;
+  const sg = { id:'sgc', label:'SGC · Dirección', icon:'🧭', color:'#b45309', desc:'El sistema de gestión (ISO 9001): contexto y FODA, partes interesadas, riesgos, oportunidades, requisitos legales y cambios.', tabs:['sgc'] };
+  AREAS.splice(AREAS.findIndex(x => x.id==='tableros'), 0, sg);
+  const ref = document.querySelector('#home-grid [data-area="tableros"]'); if(ref) ref.insertAdjacentHTML('beforebegin', '<button type="button" class="home-card" data-area="sgc" style="--ac:'+sg.color+'"><span class="hc-ico" aria-hidden="true">'+sg.icon+'</span><span class="hc-t">'+esc(sg.label)+'</span><span class="hc-d">'+esc(sg.desc)+'</span></button>'); })();
+GUIAS.calidad.splice(GUIAS.calidad.length-1, 0, ['Reclamos a proveedores','Cada reclamo con el hallazgo, la causa que da el proveedor, las acciones y el cierre.',()=>switchView('recprov')], ['Seguimiento de análisis','Laboratorio, certificado y resultado. "Sin informe" muestra los que todavía no volvieron.',()=>{ REG_VISTA.analisis.filtro = { __pend:'1' }; switchView('analisis'); }]);
+GUIAS.sgc = [['Contexto y FODA','Lo que pasa adentro y afuera de la empresa, con su impacto y el plan.',()=>{ REG_VISTA.sgc.actual = 'foda'; switchView('sgc'); }],['Riesgos con la matriz P × I','El nivel se calcula solo. Tocá un casillero de la matriz para ver qué riesgos hay ahí.',()=>{ REG_VISTA.sgc.actual = 'riesgos'; switchView('sgc'); }],['Requisitos legales','Los días para vencer se ponen en amarillo a 30 días y en rojo cuando vence.',()=>{ REG_VISTA.sgc.actual = 'legal'; switchView('sgc'); }],['Gestión de cambios','Cada cambio con su riesgo, el plan, la aprobación y la verificación.',()=>{ REG_VISTA.sgc.actual = 'cambios'; switchView('sgc'); }]];
+GUIAS.inicio.splice(GUIAS.inicio.length-1, 0, ['SGC · Dirección','Los registros de la Dirección para la norma ISO 9001, sin planillas sueltas.',()=>setArea('sgc')]);
+GUIAS.administracion.splice(2, 0, ['Recepciones con visto final','Depósito cuenta lo que llega y Compras da el visto final. Lo completo queda bloqueado.',()=>{ state.comprasTab='rec'; switchView('compras'); }]);
+// Permisos: pestañas y perfil nuevos (Depósito registra recepciones sin ver importes)
+PESTANAS.splice(3, 0, ['recepciones','Recepción de mercadería (Depósito)']); PESTANAS.splice(2, 0, ['stock','Stock de sucursales']); PESTANAS.push(['sgc','SGC · Dirección']);
+Object.keys(PERFILES).forEach(k => { const p = PERFILES[k]; p.recepciones = p.compras==='editar' ? 'editar' : p.compras==='ver' ? 'ver' : 'oculta'; p.stock = p.grid==='editar' ? 'editar' : p.grid; p.sgc = k==='Gerencia' ? 'editar' : k==='Calidad' ? 'ver' : 'oculta'; });
+PERFILES['Depósito'] = { grid:'oculta', stock:'ver', compras:'oculta', solicitudes:'oculta', recepciones:'editar', pagos:'oculta', tesoreria:'oculta', reclamos:'oculta', comercial:'oculta', rrhh:'oculta', sgc:'oculta' };
+$('pe-p').insertAdjacentHTML('beforeend', '<option>Depósito</option>');
+(function(){ const u = USUARIOS.find(x => x.m==='sibanez'); if(u){ u.p = 'Depósito'; u.ex = {}; } })();
+
 function seedNov(){ seedFacturasNov(); seedCompras(); seedAnticipo(); seedExtracto(); }
 
 // ---------- Arranque ----------
 generate();
-loadCompras(); seedNov();
+loadCompras(); seedNov(); seedDic();
 $('dash-from').value = dateStr(NOW.getFullYear(), NOW.getMonth()-2 < 0 ? 0 : NOW.getMonth()-2, 1);
 (function(){ const d = new Date(NOW.getFullYear(), NOW.getMonth()-2, 1); $('dash-from').value = toStr(d); })();
 $('dash-to').value = TODAY;
