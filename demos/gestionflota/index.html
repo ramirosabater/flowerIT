@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es" data-theme="light">
 <head>
-<!-- base: a2c8225 · 2026-12-24 -->
+<!-- base: d9abca0 · 2026-12-28 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#223C7E">
@@ -1806,7 +1806,7 @@ const pyWeekday = dt => (dt.getDay()+6)%7;
 const daysInMonth = (y,m) => new Date(y, m+1, 0).getDate();
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmtNum = n => Number(n||0).toLocaleString('es-AR', {minimumFractionDigits:2, maximumFractionDigits:2});
-const fmtMoney = n => '$'+fmtNum(n);
+const fmtMoney = n => (Number(n)<0 ? '-$'+fmtNum(-n) : '$'+fmtNum(n));
 const fmtDate = s => s ? s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4) : '—';
 const parseMoney = s => { s = String(s||'').trim(); if(!s) return 0; const n = parseFloat(s.replace(/\$/g,'').replace(/\./g,'').replace(',','.')); return isNaN(n)?0:n; };
 const $ = id => document.getElementById(id);
@@ -4045,11 +4045,120 @@ PERFILES['Depósito'] = { grid:'oculta', stock:'ver', compras:'oculta', solicitu
 $('pe-p').insertAdjacentHTML('beforeend', '<option>Depósito</option>');
 (function(){ const u = USUARIOS.find(x => x.m==='sibanez'); if(u){ u.p = 'Depósito'; u.ex = {}; } })();
 
+// ---------------- Notas de crédito: comprobante propio que resta en la orden de pago, la retención, los tableros y el Libro IVA ----------------
+$('new-di-btn').insertAdjacentHTML('beforebegin', '<button class="btn edit-action" id="new-nc-btn">+ Nota de crédito</button>');
+mkOverlay('nc-overlay', '<h3>Nota de crédito</h3><div class="sub">Lo que el proveedor te descuenta (devolución, bonificación, error de precio). Resta en la orden de pago, en la retención de Ganancias, en los tableros y en el Libro IVA.</div><div class="crew-fields"><div class="field"><label for="nc-prov">Proveedor</label><select id="nc-prov"></select></div><div class="field"><label for="nc-fac">Sobre la factura (opcional)</label><select id="nc-fac"></select></div></div><div class="crew-fields"><div class="field"><label for="nc-num">Número</label><input id="nc-num" maxlength="20" placeholder="0003-00000412"></div><div class="field"><label for="nc-fecha">Fecha</label><input type="date" id="nc-fecha"></div></div><div class="crew-fields"><div class="field"><label for="nc-monto">Importe total (con IVA)</label><input id="nc-monto" inputmode="decimal" placeholder="0,00"></div><div class="field"><label for="nc-motivo">Motivo</label><input id="nc-motivo" maxlength="80" placeholder="Ej: devolución de 4 bidones"></div></div><div class="modal-actions"><button class="btn" id="nc-cancel">Cancelar</button><button class="btn primary" id="nc-save">Guardar</button></div>', 560);
+const esNC = f => f && f.tipo==='nota_credito';
+const fmtNeg = fmtMoney;
+function fillNcFac(){ const p = $('nc-prov').value; $('nc-fac').innerHTML = '<option value="">— Ninguna en particular —</option>'+state.facturas.filter(f => f.proveedorId===p && !esNC(f) && f.tipo!=='debito_interno' && f.estado!=='anulada').sort((a,b) => b.fecha.localeCompare(a.fecha)).slice(0,30).map(f => '<option value="'+f.id+'">'+esc(f.numero)+' · '+fmtMoney(f.monto)+'</option>').join(''); }
+$('new-nc-btn').addEventListener('click', () => { $('nc-prov').innerHTML = state.proveedores.slice().sort((a,b) => a.nombre.localeCompare(b.nombre)).map(p => '<option value="'+p.id+'">'+esc(p.nombre)+'</option>').join(''); $('nc-prov').value = ncProv; fillNcFac(); $('nc-num').value = ''; $('nc-fecha').value = TODAY; $('nc-monto').value = ''; $('nc-motivo').value = ''; openOverlay('nc-overlay'); });
+$('nc-prov').addEventListener('change', fillNcFac); $('nc-cancel').addEventListener('click', () => closeOverlay('nc-overlay'));
+function crearNC(o){ const m = Math.abs(o.monto), mono = /monotrib/i.test((proveedorById(o.proveedorId)||{}).condIva||''); const neto = mono ? 0 : Math.round(m/1.21*100)/100;
+  const f = { id:'nc'+(state.seq++), tipo:'nota_credito', proveedorId:o.proveedorId, numero:'NC '+o.numero, fecha:o.fecha, vencimiento:o.fecha, monto:-m, neto:-neto, iva: mono ? 0 : -Math.round((m-neto)*100)/100, nogravado: mono ? -m : 0, centro:0, concepto:0, ocId:null, estado:'pendiente', archivos:[], notas:o.motivo||'', sobre:o.sobre||null };
+  const base = o.sobre && facturaById(o.sobre); if(base){ f.centro = base.centro; f.concepto = base.concepto; } state.facturas.push(f); return f; }
+$('nc-save').addEventListener('click', () => { const m = parseMoney($('nc-monto').value); if(m<=0) return showToast('Completá el importe.'); const num = $('nc-num').value.trim(); if(!/\d+\D+\d+$/.test(num)) return showToast('Poné el número como en el comprobante: punto de venta y número (ej. 0003-00000412).');
+  const f = crearNC({ proveedorId:$('nc-prov').value, numero:num, fecha:$('nc-fecha').value||TODAY, monto:m, motivo:$('nc-motivo').value.trim(), sobre:$('nc-fac').value });
+  closeOverlay('nc-overlay'); showToast(f.numero+' cargada. Tildala en la próxima orden de pago del proveedor y se descuenta.', 5000); rerender(); });
+// En el listado de compras, las notas de crédito se ven con su tipo y no se abren como factura
+const _renderFacturasNC = renderFacturas;
+renderFacturas = function(){ _renderFacturasNC(); $('facturas-body').querySelectorAll('tr[data-id]').forEach(tr => { const f = facturaById(tr.dataset.id); if(!esNC(f)) return; const c = tr.children[1]; if(c) c.innerHTML = '<span class="oc-badge parcial" style="margin-right:4px">NC</span>'+esc(f.numero.replace(/^NC /,'')); if(f.estado==='pagada'){ const b = tr.querySelector('.oc-badge.pagada'); if(b) b.textContent = 'Aplicada'; } }); };
+$('factura-filter-estado').addEventListener('change', () => renderFacturas());
+$('facturas-body').addEventListener('click', ev => { const tr = ev.target.closest('tr[data-id]'); const f = tr && facturaById(tr.dataset.id); if(!esNC(f)) return; ev.stopImmediatePropagation();
+  const s = f.sobre && facturaById(f.sobre); showToast('Nota de crédito '+f.numero.replace(/^NC /,'')+' por '+fmtMoney(-f.monto)+(s ? ' sobre la factura '+s.numero : '')+(f.notas ? ' · '+f.notas : '')+'. '+(f.estado==='pagada' ? 'Ya se descontó en una orden de pago.' : 'Se descuenta en la próxima orden de pago.'), 6000); }, true);
+// En la orden de pago: la nota de crédito aparece marcada y resta del total
+const _renderOPFacturasNC = renderOPFacturas;
+renderOPFacturas = function(){ _renderOPFacturasNC(); $('pom-facturas-list').querySelectorAll('input[data-id]').forEach(c => { const f = facturaById(c.dataset.id); if(esNC(f)){ const s = c.nextElementSibling; if(s) s.innerHTML = '<b>Nota de crédito</b> '+esc(f.numero.replace(/^NC /,''))+' — '+fmtDate(f.fecha)+' — <span style="color:var(--danger)">'+fmtNeg(f.monto)+'</span> (resta)'; } }); updateOPTotal(); };
+// Libro IVA: las notas de crédito van con su propio código y restan en los totales
+const _livaRowsNC = livaRows;
+livaRows = function(){ return _livaRowsNC().map(r => { if(esNC(r.f)){ r.nc = true; r.tipo = r.letra==='C' ? '013' : '003'; } return r; }); };
+const _renderLibroIvaNC = renderLibroIva;
+renderLibroIva = function(){ _renderLibroIvaNC(); const R = livaRows(), trs = $('liva-body').querySelectorAll('tr.day-row'); R.forEach((r,i) => { if(r.nc && trs[i] && trs[i].children[1]) trs[i].children[1].textContent = trs[i].children[1].textContent.replace('Factura','Nota de crédito'); }); };
+let ncProv = 'p2';
+function seedNC(){ const enOP = {}; state.ordenesPago.forEach(o => o.facturaIds.forEach(id => enOP[id] = true));
+  const fac = state.facturas.filter(f => f.estado==='pendiente' && !enOP[f.id] && f.tipo!=='debito_interno' && Number(f.monto)>400000 && !/monotrib/i.test((proveedorById(f.proveedorId)||{}).condIva||'')).sort((a,b) => b.fecha.localeCompare(a.fecha))[0];
+  if(fac) ncProv = fac.proveedorId;
+  crearNC({ proveedorId:ncProv, numero:'0003-00000412', fecha:offsetDate(-3), monto:185000, motivo:'Bonificación por mercadería que llegó fallada', sobre: fac ? fac.id : null }); }
+
+// ---------------- Retención de Ganancias: se acumula en el mes, con los pagos hechos fuera del sistema ----------------
+state.ganPrevios = {};   // "<proveedor>|<AAAA-MM>" → { base, retenido }
+const regDe = p => RUB_SERV.includes(p.rubro) ? REG.serv : REG.bien;
+const r2 = n => Math.round(n*100)/100;
+function retCalc(p, mes, neto, excluirOp, hasta){
+  const prev = state.ganPrevios[p.id+'|'+mes] || null, r = regDe(p); let acum = prev ? prev.base : 0, retPrev = prev ? prev.retenido : 0; const partes = [], pend = [];
+  state.ordenesPago.filter(o => o!==excluirOp && o.proveedorId===p.id && monthKey(o.fecha)===mes).sort((a,b) => a.fecha.localeCompare(b.fecha) || a.numero-b.numero).forEach(o => {
+    if(o.estado!=='pagada'){ if(o.estado==='pendiente') pend.push(pagoNumeroLabel(o.numero)); return; }
+    if(hasta && (o.fecha > hasta.fecha || (o.fecha===hasta.fecha && o.numero>=hasta.numero))) return;
+    const x = retDe(o); if(!x) return; acum += x.neto; retPrev += x.ret; partes.push(pagoNumeroLabel(o.numero)+' neto '+fmtMoney(x.neto)+', retenido '+fmtMoney(x.ret)); });
+  if(prev) partes.push('fuera del sistema neto '+fmtMoney(prev.base)+', retenido '+fmtMoney(prev.retenido));
+  const base = Math.max(0, acum + neto - r.min); const ret = Math.max(0, r2(base*r.al - retPrev));
+  return { r, base: r2(Math.max(0, Math.min(neto, acum + neto - r.min))), ret, partes, pend, prev };
+}
+const retCache = new Map();
+function retDe(op){ if(retCache.has(op)) return retCache.get(op); const p = proveedorById(op.proveedorId); let v = null;
+  if(p && !/monotrib/i.test(p.condIva||'')){ const neto = r2(op.monto/1.21); retCache.set(op, null); const c = retCalc(p, monthKey(op.fecha), neto, op, op); v = { neto, base:c.base, ret:c.ret, r:c.r }; }
+  retCache.set(op, v); return v; }
+retencionesList = function(){ retCache.clear();
+  return state.ordenesPago.filter(op => op.estado==='pagada').map(op => { const x = retDe(op); if(!x || x.ret<=0) return null; return { op, p:proveedorById(op.proveedorId), r:x.r, base:x.base, ret:x.ret }; }).filter(Boolean).sort((a,b) => b.op.fecha.localeCompare(a.op.fecha)); };
+// En la orden de pago: la retención estimada, qué pagos anteriores del mes se tuvieron en cuenta y dónde cargar los de afuera
+$('pom-facturas-list').closest('.field').insertAdjacentHTML('afterend', '<div class="field" id="pom-ret-box" hidden><label style="margin-bottom:5px;">Retención de Ganancias</label><div class="cargo-table-wrap" id="pom-ret" style="padding:8px 10px; font-size:12.5px; line-height:1.5;"></div></div>');
+let previoAbierto = false;
+function renderPomRet(){
+  const box = $('pom-ret-box'), pid = opCombo.get(), p = pid && proveedorById(pid); const ids = Object.keys(opSel);
+  if(!p || !ids.length){ box.hidden = true; return; } box.hidden = false;
+  if(/monotrib/i.test(p.condIva||'')){ $('pom-ret').innerHTML = 'Monotributista: no se le retiene Ganancias.'; return; }
+  retCache.clear(); const tot = ids.reduce((s,id) => s+Number((facturaById(id)||{monto:0}).monto), 0) - (opEdit && opEdit.anticipoUsado || 0);
+  const mes = monthKey($('pom-fecha').value || TODAY), c = retCalc(p, mes, r2(Math.max(0,tot)/1.21), opEdit, null);
+  let h = '<div style="display:flex;justify-content:space-between;gap:10px"><span>'+esc(c.r.n)+' · mínimo no sujeto del mes '+fmtMoney(c.r.min)+'</span><b>'+fmtMoney(c.ret)+'</b></div>'+
+    '<div style="color:var(--ink-2)">Pagos anteriores del mes: '+(c.partes.length ? esc(c.partes.join(' · ')) : '<b>ninguno cargado</b>')+(c.pend.length ? ' · '+esc(c.pend.join(', '))+' pendiente: suma recién al marcarla Pagada' : '')+'</div>';
+  if(!previoAbierto) h += '<button type="button" class="btn" id="prev-abrir" style="margin-top:6px;padding:4px 10px;font-size:12px">'+(c.prev ? 'Corregir lo pagado fuera del sistema' : '¿Ya le pagaste este mes fuera del sistema? Cargarlo')+'</button>';
+  else h += '<div class="crew-fields" style="margin-top:6px"><div class="field"><label for="prev-base">Neto ya pagado en '+mes.slice(5)+'/'+mes.slice(0,4)+' (sin IVA)</label><input id="prev-base" inputmode="decimal" placeholder="0,00" value="'+(c.prev ? fmtNum(c.prev.base) : '')+'"></div><div class="field"><label for="prev-ret">Ganancias ya retenido</label><input id="prev-ret" inputmode="decimal" placeholder="0 si no se retuvo" value="'+(c.prev ? fmtNum(c.prev.retenido) : '')+'"></div></div><div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="btn" id="prev-no">Cancelar</button><button type="button" class="btn primary" id="prev-ok">Aplicar</button></div>';
+  $('pom-ret').innerHTML = h;
+}
+$('pom-ret').addEventListener('click', ev => { const id = ev.target.id; const pid = opCombo.get(), mes = monthKey($('pom-fecha').value || TODAY);
+  if(id==='prev-abrir'){ previoAbierto = true; renderPomRet(); const i = $('prev-base'); if(i) i.focus(); }
+  else if(id==='prev-no'){ previoAbierto = false; renderPomRet(); }
+  else if(id==='prev-ok'){ const b = parseMoney($('prev-base').value), r = parseMoney($('prev-ret').value); if(b<0 || isNaN(b)) return showToast('Poné el neto (sin IVA) que ya le pagaron en el mes.'); if(r>b) return showToast('Lo retenido no puede ser más que el neto pagado.');
+    if(b || r) state.ganPrevios[pid+'|'+mes] = { base:r2(b), retenido:r2(r) }; else delete state.ganPrevios[pid+'|'+mes]; previoAbierto = false; renderPomRet(); showToast('Listo: la retención ya tiene en cuenta esos pagos.'); } });
+const _updateOPTotalRet = updateOPTotal;
+updateOPTotal = function(){ _updateOPTotalRet(); const t = Object.keys(opSel).reduce((s,id) => s+Number((facturaById(id)||{monto:0}).monto), 0); if(t<0) $('pom-monto-total').innerHTML = '<span style="color:var(--danger)">'+fmtNeg(t)+'</span>'; renderPomRet(); };
+$('pom-fecha').addEventListener('change', () => renderPomRet());
+$('pago-overlay').addEventListener('click', ev => { if(ev.target.id==='pom-save'){ const t = Object.keys(opSel).reduce((s,id) => s+Number((facturaById(id)||{monto:0}).monto), 0); if(Object.keys(opSel).length && t<=0){ ev.stopImmediatePropagation(); showToast('La nota de crédito es mayor que lo que se paga: sumá otra factura del proveedor.'); } } }, true);
+$('new-pago-btn').addEventListener('click', () => { previoAbierto = false; }, true);
+$('view-pagos').addEventListener('click', () => { previoAbierto = false; }, true);
+
+// ---------------- Enviar órdenes de pago por mail a los proveedores (con la orden y el certificado de retención en PDF) ----------------
+$('new-anticipo-btn').insertAdjacentHTML('beforebegin', '<button class="btn" id="env-op-btn">✉ Enviar a proveedores</button>');
+$('pago-filter-estado').insertAdjacentHTML('beforeend', '<option value="sin_enviar">Pagadas sin enviar</option>');
+mkOverlay('env-overlay', '<h3>Enviar órdenes de pago</h3><div class="sub">Le llega a cada proveedor un mail con la orden de pago y, si se le retuvo, el certificado de retención, los dos en PDF. Tildá las que quieras mandar.</div><label class="setting-row" style="background:color-mix(in srgb, var(--chart-driver) 12%, var(--surface));border-radius:10px;padding:8px 10px;margin-bottom:8px"><input type="checkbox" id="env-prueba" checked><span><b>Modo prueba</b> — todo va a la dirección de prueba (administracion@gestionaustral.ejemplo.com.ar) y no se marca nada como enviado</span></label><div class="cargo-table-wrap" id="env-list" style="padding:6px 8px;max-height:300px;overflow:auto"></div><div class="modal-actions"><button class="btn" id="env-cancel">Cancelar</button><button class="btn primary" id="env-ok">Enviar</button></div>', 620);
+const envSel = {};
+function renderEnv(){ retCache.clear(); const l = state.ordenesPago.filter(o => o.estado==='pagada' && !o.enviada).sort((a,b) => b.numero-a.numero);
+  $('env-list').innerHTML = l.length ? l.map(o => { const p = proveedorById(o.proveedorId)||{}, x = retDe(o); return '<label class="setting-row"><input type="checkbox" data-env="'+o.id+'"'+(envSel[o.id]?' checked':'')+'><span><b>'+pagoNumeroLabel(o.numero)+'</b> · '+esc(p.nombre||'—')+' · '+fmtMoney(o.monto)+'<br><span style="font-size:11.5px;color:var(--muted)">'+esc(p.email||'sin mail cargado')+' · '+(x && x.ret>0 ? 'orden + certificado de retención' : 'orden de pago')+'</span></span></label>'; }).join('') : '<div class="cargo-empty">Todas las órdenes pagadas ya se enviaron.</div>'; }
+$('env-op-btn').addEventListener('click', () => { Object.keys(envSel).forEach(k => delete envSel[k]); state.ordenesPago.filter(o => o.estado==='pagada' && !o.enviada).slice(-3).forEach(o => envSel[o.id] = true); $('env-prueba').checked = true; renderEnv(); openOverlay('env-overlay'); });
+$('env-list').addEventListener('change', ev => { const id = ev.target.dataset.env; if(id){ if(ev.target.checked) envSel[id] = true; else delete envSel[id]; } });
+$('env-cancel').addEventListener('click', () => closeOverlay('env-overlay'));
+$('env-ok').addEventListener('click', () => { const ids = Object.keys(envSel).filter(id => state.ordenesPago.some(o => o.id===id)); if(!ids.length) return showToast('Tildá al menos una orden de pago.');
+  const ops = ids.map(id => state.ordenesPago.find(o => o.id===id)), sinMail = ops.filter(o => !(proveedorById(o.proveedorId)||{}).email);
+  if(sinMail.length && !$('env-prueba').checked) return showToast('A '+proveedorNombre(sinMail[0].proveedorId)+' le falta el mail: cargalo en Proveedores.');
+  closeOverlay('env-overlay');
+  if($('env-prueba').checked){ showToast('Modo prueba: se mandaron '+ops.length+' mail'+(ops.length>1?'s':'')+' a la dirección de prueba. No se marcó nada como enviado.', 6000); return; }
+  ops.forEach(o => { o.enviada = TODAY; }); showToast('Listo: se enviaron '+ops.length+' orden'+(ops.length>1?'es':'')+' de pago a los proveedores y quedaron marcadas como enviadas.', 5000); renderPagos(); });
+const _renderPagosEnv = renderPagos;
+renderPagos = function(){ const f = $('pago-filter-estado'), sinEnv = f.value==='sin_enviar'; if(sinEnv) f.value = 'pagada'; _renderPagosEnv(); if(sinEnv) f.value = 'sin_enviar'; marcarEnviadas(sinEnv); };
+function marcarEnviadas(soloSin){ $('pagos-body').querySelectorAll('tr[data-id]').forEach(tr => { const o = state.ordenesPago.find(x => x.id===tr.dataset.id); if(!o) return; if(soloSin && o.enviada){ tr.remove(); return; } const td = tr.lastElementChild; if(o.estado==='pagada' && td) td.insertAdjacentHTML('beforeend', o.enviada ? ' <span class="oc-badge recibida" title="Enviada el '+fmtDate(o.enviada)+'">✉ Enviada</span>' : ' <span class="oc-badge pendiente">Sin enviar</span>'); }); }
+$('pago-filter-estado').addEventListener('change', () => { const sinEnv = $('pago-filter-estado').value==='sin_enviar'; if(sinEnv){ $('pago-filter-estado').value = 'pagada'; _renderPagosEnv(); $('pago-filter-estado').value = 'sin_enviar'; } marcarEnviadas(sinEnv); });
+document.querySelector('#psec-op .legend').insertAdjacentHTML('beforeend', '<div class="item">✉ Enviar a proveedores manda por mail la orden y el certificado de retención en PDF, varias a la vez. Arranca en modo prueba para que nada salga sin querer</div>');
+function seedEnviadas(){ state.ordenesPago.filter(o => o.estado==='pagada' && o.tipo!=='anticipo').sort((a,b) => b.fecha.localeCompare(a.fecha) || b.numero-a.numero).slice(3).forEach(o => { o.enviada = o.fecha; }); }
+
+// Ayuda de Sifoncito
+GUIAS.administracion.push(['Notas de crédito','Compras → + Nota de crédito. En la orden de pago se tilda como una factura y resta.',()=>{ state.comprasTab='compra'; switchView('compras'); }],
+  ['Enviar órdenes de pago','Pagos → Orden de Pago → ✉ Enviar a proveedores. Probalo en modo prueba primero.',()=>{ state.pagosTab='op'; switchView('pagos'); }],
+  ['Pagos de afuera en la retención','Si ese mes ya le pagaron fuera del sistema, cargalo en la orden: no se descuenta dos veces el mínimo.',()=>{ state.pagosTab='op'; switchView('pagos'); setTimeout(() => openPagoModal(null), 150); }]);
+
 function seedNov(){ seedFacturasNov(); seedCompras(); seedAnticipo(); seedExtracto(); }
 
 // ---------- Arranque ----------
 generate();
-loadCompras(); seedNov(); seedDic();
+loadCompras(); seedNov(); seedDic(); seedNC(); seedEnviadas();
 $('dash-from').value = dateStr(NOW.getFullYear(), NOW.getMonth()-2 < 0 ? 0 : NOW.getMonth()-2, 1);
 (function(){ const d = new Date(NOW.getFullYear(), NOW.getMonth()-2, 1); $('dash-from').value = toStr(d); })();
 $('dash-to').value = TODAY;
