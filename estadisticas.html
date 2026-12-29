@@ -72,7 +72,7 @@ const dur=s=>{s=Math.round(+s||0);if(s<60)return s+' s';const m=Math.floor(s/60)
 const st={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}},del:k=>{try{localStorage.removeItem(k)}catch{}}};
 const ss={get:k=>{try{return sessionStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch{}}};
 const CLARITY_ID='zf5kqgf5ny';
-const DEMOS={residuos:'Residuos peligrosos',gestionflota:'Flota y administración',pakua:'Academia',municipio:'Servicios al vecino',bar:'Bar y parrilla',automotora:'Catálogo de vehículos',turnero:'Turnero clínico',fichadas:'Fichadas',cobranzas:'Cobranzas',reportes:'Reportes automáticos'};
+const DEMOS={residuos:'Residuos peligrosos',gestionflota:'Flota y administración',pakua:'Academia',municipio:'Servicios al vecino',bar:'Bar y parrilla',automotora:'Catálogo de vehículos',turnero:'Turnero clínico',fichadas:'Fichadas',cobranzas:'Cobranzas',reportes:'Reportes automáticos',sucursales:'Turnos y cartelería'};
 const PAG=p=>p==='/'||p==='/index.html'?'Inicio':p.startsWith('/proyectos')?'Casos':p==='/estadisticas.html'||p==='/estadisticas'?'Estadísticas':p.startsWith('/demos/')?'Demo: '+(DEMOS[p.split('/')[2]]||p.split('/')[2]):p;
 const CANAL={'Direct':'Directo','Organic Search':'Búsqueda en Google','Organic Social':'Redes sociales','Referral':'Otros sitios','Paid Search':'Búsqueda paga','Paid Social':'Redes (pago)','Email':'Correo','Unassigned':'Sin identificar','Organic Video':'Video'};
 const DISP={desktop:'Compu',pc:'Compu',mobile:'Celular',tablet:'Tablet'};
